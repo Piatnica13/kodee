@@ -2,7 +2,8 @@
 from urllib.parse import urljoin
 import re
 from flask import url_for
-from db.product_editorial import EDITORIAL_DESCRIPTIONS, PUBLIC_NAMES, PHOTO_ALTS
+from db.product_editorial import EDITORIAL_DESCRIPTIONS, KAZAKH_PRODUCTS, PUBLIC_NAMES, PHOTO_ALTS
+from web.app.i18n import is_kazakh, translate
 
 
 def product_display_name(product):
@@ -10,11 +11,14 @@ def product_display_name(product):
 
 
 def product_description(product):
+    if is_kazakh() and product.slug in KAZAKH_PRODUCTS:
+        return KAZAKH_PRODUCTS[product.slug]['description']
     return EDITORIAL_DESCRIPTIONS.get(product.slug, product.descriptions or '')
 
 
 def product_photo_alt(product, number):
-    return PHOTO_ALTS.get(product.slug, {}).get(number, f'{product_display_name(product)} — фото {number}')
+    caption = PHOTO_ALTS.get(product.slug, {}).get(number)
+    return translate(caption) if caption else f'{product_display_name(product)} — фото {number}'
 
 
 def product_gallery_images(product):
@@ -32,6 +36,8 @@ def format_price(value):
 def product_title(product):
     name = product_display_name(product)
     if product.category in {'Кулон', 'Бегунок'}:
+        if is_kazakh():
+            return f'Жіптегі {name} | KoDee Desire'
         return f'{name} на нити | KoDee Desire'
     return f'{name} | KoDee Desire'
 
@@ -41,12 +47,12 @@ def product_meta_description(product):
     source = product_description(product).strip()
     sentence = re.split(r'(?<=[.!?])\s+', source, maxsplit=1)[0].strip()
     if not sentence:
-        sentence = f'{name}: фотографии изделия и детали заказа у мастерской.'
+        sentence = f"{name}: {translate('фотографии изделия и детали заказа у мастерской.')}"
     details = []
     if product.weight:
-        details.append(f'вес {str(product.weight).replace(".", ",")} г')
+        details.append(f'{translate("Вес").lower()} {str(product.weight).replace(".", ",")} г')
     if product.price:
-        details.append(f'цена {format_price(product.price)} ₸')
+        details.append(f'{translate("Цена").lower()} {format_price(product.price)} ₸')
     facts = ', '.join(details)
     return f'{sentence.rstrip(".!?")}.' + (f' {facts.capitalize()}.' if facts else '')
 
@@ -59,9 +65,9 @@ def engraving_summary(product):
         'с двух сторон' if 'с двух сторон' in name else '')
     if not sides:
         return ''
-    details = [f'Гравировка {sides}']
+    details = [translate(f'Гравировка {sides}')]
     if product.weight:
-        details.append(f'вес {str(product.weight).replace(".", ",")} г')
+        details.append(f'{translate("Вес").lower()} {str(product.weight).replace(".", ",")} г')
     return ' · '.join(details)
 
 

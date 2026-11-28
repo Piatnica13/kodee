@@ -2,6 +2,21 @@ import logging
 import json
 from logging.handlers import RotatingFileHandler
 import os
+from urllib.parse import quote
+
+
+class RedactingFormatter(logging.Formatter):
+    def __init__(self, format_string, configuration):
+        super().__init__(format_string)
+        self.configuration = configuration
+
+    def format(self, record):
+        message = super().format(record)
+        for name in ('BOT_TOKEN', 'BOT_WEBHOOK_SECRET', 'GOOGLE_CLIENT_SECRET', 'ADMIN_PASSWORD', 'SECRET_KEY'):
+            value = self.configuration.get(name)
+            if isinstance(value, str) and len(value) >= 8:
+                message = message.replace(value, '[redacted]').replace(quote(value, safe=''), '[redacted]')
+        return message
 
 class StatusCodeFilter(logging.Filter):
     """Фильтр для исключения 200 и 304 статусов"""
@@ -21,6 +36,7 @@ def setup_logging(app):
 
     # Общий формат логов
     log_format = "[%(asctime)s] %(levelname)s: %(message)s [in %(module)s]"
+    formatter = RedactingFormatter(log_format, app.config)
 
     # --- 1. Настройка записи в ФАЙЛ (WARNING и выше) ---
     file_handler_errors = RotatingFileHandler(
@@ -30,7 +46,7 @@ def setup_logging(app):
         encoding="utf-8"
     )
     file_handler_errors.setLevel(logging.WARNING)  # Только WARNING и выше
-    file_handler_errors.setFormatter(logging.Formatter(log_format))
+    file_handler_errors.setFormatter(formatter)
 
     # --- 1.5. Настройка записи в ФАЙЛ (INFO и выше) ---
 
@@ -42,12 +58,12 @@ def setup_logging(app):
         encoding="utf-8"
     )
     file_handler_app.setLevel(logging.INFO)
-    file_handler_app.setFormatter(logging.Formatter(log_format))
+    file_handler_app.setFormatter(formatter)
 
     # --- 2. Настройка вывода в ТЕРМИНАЛ (INFO и выше, но без 200/304) ---
     console_handler = logging.StreamHandler()
     console_handler.setLevel(logging.INFO)
-    console_handler.setFormatter(logging.Formatter(log_format))
+    console_handler.setFormatter(formatter)
     console_handler.addFilter(StatusCodeFilter())  # Применяем фильтр
 
     # --- Настройка логгеров ---

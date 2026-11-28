@@ -1,5 +1,5 @@
 #FuterConLast1{
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: var(--kazakh-font, Georgia, 'Times New Roman', Times, serif);
     max-width: 1500px;
     display: grid;
     grid-template-columns: 30% 70%;

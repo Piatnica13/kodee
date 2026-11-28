@@ -89,6 +89,7 @@ PROXY_X_PORT=0
 
 | Переменная | Назначение |
 |---|---|
+| `KODEE_PRODUCTION` | `true` включает проверку HTTPS, защищённых сессий, PostgreSQL и секретов при запуске |
 | `SECRET_KEY` | Секрет подписи сессий и CSRF. Обязателен, одинаков для всех workers |
 | `DATABASE_URL` | Подключение SQLAlchemy к выбранной БД. Обязательно |
 | `ADMIN_EMAIL` | Email административного аккаунта; зарезервирован от обычной регистрации |
@@ -351,6 +352,8 @@ KODEE_ENV_FILE=.env.production gunicorn -c gunicorn.conf.py main:app
 
 Для страниц входа, регистрации, профиля, корзины и callback используется основной Host из `APP_BASE_URL`: это сохраняет cookies и OAuth state на одном домене. HSTS добавляется для HTTPS-запросов. CSRF, CSP с nonce, `HttpOnly`, `SameSite=Lax`, `nosniff` и запрет встраивания применяются ко всему приложению, включая админку.
 
+Вход ограничен 10 попытками на аккаунт и 120 попытками на IP, регистрация — 30 попытками на IP за пятиминутный интервал. Счётчики общие для всех процессов и экземпляров приложения. При превышении сервер отвечает `429` с `Retry-After`. Если не передавать проверенный клиентский IP, пользователи за одним прокси делят лимит по IP. Новые пароли должны содержать минимум 6 символов, вход с ранее сохранённым паролем по-прежнему доступен. Смена `ADMIN_PASSWORD` сбрасывает права в ранее выданных админских сессиях.
+
 ## Docker
 
 ```bash
@@ -367,6 +370,9 @@ docker run --rm --env-file .env.docker --network YOUR_NETWORK kodee:local \
 
 docker run --rm --env-file .env.docker --network YOUR_NETWORK kodee:local \
   python -m flask --app main create-admin
+
+docker run --rm --env-file .env.docker --network YOUR_NETWORK \
+  -v YOUR_IMAGES_VOLUME:/var/data kodee:local python -m flask --app main check-deploy
 
 docker run --rm --env-file .env.docker --network YOUR_NETWORK \
   -e GUNICORN_BIND=0.0.0.0:5000 -p 127.0.0.1:5000:5000 \
@@ -391,6 +397,7 @@ docker run --rm --env-file .env.docker --network YOUR_NETWORK \
 
 ```dotenv
 DATABASE_URL=INTERNAL_DATABASE_URL_FROM_RENDER
+KODEE_PRODUCTION=true
 SECRET_KEY=GENERATE_A_NEW_RANDOM_VALUE
 ADMIN_EMAIL=YOUR_ADMIN_EMAIL
 ADMIN_PASSWORD=YOUR_ADMIN_PASSWORD
@@ -431,7 +438,10 @@ PRODUCT_IMAGES_DIR=/var/data/productImgs
 ```bash
 python -m flask --app main upgrade-db
 python -m flask --app main create-admin
+python -m flask --app main check-deploy
 ```
+
+Для обновления уже работающего сайта создайте резервные копии БД и загруженных изображений, затем выполните `upgrade-db` из нового образа до переключения трафика. Команда создаёт таблицу `auth_attempts`, которая нужна для входа и регистрации.
 
 Для новой пустой БД можно отдельно заполнить исходный каталог:
 
@@ -442,7 +452,7 @@ python -m flask --app main seed-products
 Для существующего рабочего каталога `seed-products` не требуется. Ни миграция, ни создание администратора автоматически при старте сервера не запускаются.
 
 9. Если нужен Google-вход, добавьте `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` в Environment и новый callback в Google Cloud, например `https://YOUR_SERVICE.onrender.com/callback`. При основном пользовательском домене используйте его `/callback`.
-10. Откройте сайт по Render URL, проверьте вход, каталог, фотографии, админку и журналы. Загрузите тестовую фотографию через админку и проверьте, что она сохранилась после перезапуска сервиса. `/healthz` проверяет только работу процесса: ответ 200 ещё не подтверждает подключение к БД и наличие таблиц. После этих проверок переключайте Telegram.
+10. Откройте сайт по Render URL, проверьте вход, каталог, фотографии, админку и журналы. Загрузите тестовую фотографию через админку и проверьте её после перезапуска сервиса. `/healthz` проверяет работу процесса. `check-deploy` проверяет настройки production, наличие требуемых полей в PostgreSQL и возможность записи в каталог изображений от имени пользователя приложения. После этих проверок переключайте Telegram.
 
 ### Переключение Telegram с ngrok на Render
 

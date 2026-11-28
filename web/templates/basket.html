@@ -1,7 +1,6 @@
 {% extends "base.html" %} {% block title%}
 <title>
-  Корзина — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА ЛЕСКЕ
-  | КАРАГАНДА
+  {{ t("Корзина — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА ЛЕСКЕ\n  | КАРАГАНДА") }}
 </title>
 {% endblock %} {% block style %}
 <link rel="stylesheet" href="/static/css/basket.css" />
@@ -10,7 +9,7 @@
 <section id="bodyBasket">
   <section id="basketLeft">
     <div id="basketBasket">
-      <h1 style="font-size: 2rem">Корзина</h1>
+      <h1 style="font-size: 2rem">{{ t("Корзина") }}</h1>
       {% if basket != []%} {% for product in basket %}
       <article class="basketProduct" id="card-{{product.id}}">
         <section class="basketFirstDiv">
@@ -28,14 +27,14 @@
                 src="/static/icon/black/blackHeart.png"
                 class="productImg basketNoLike"
                 id="basketNoLike{{product.id}}"
-                alt="Поставить лайк"
+                alt="{{ t("Поставить лайк") }}"
                 data-id="{{ product.id }}"
                 data-icon="blackHeart.png"
               />
               <img
                 src="/static/icon/black/heart.png"
                 class="productImg basketLike"
-                alt="Лайк"
+                alt="{{ t("Лайк") }}"
                 data-id="{{product.id}}"
                 id="basketLike{{product.id}}"
                 data-icon="heart.png"
@@ -54,7 +53,7 @@
             <img
               src="{{ product.image() }}"
               class="basketproductImgs"
-              alt="Продукция"
+              alt="{{ t("Продукция") }}"
             />
           </a>
           <input
@@ -69,19 +68,19 @@
             <div class="basketProductDescript">
               {%for desc in user.basket %} {%if product.id == desc[0] %}
               <div class="basketProductDescriptions">
-                <b>Цена</b> <br />
+                <b>{{ t("Цена") }}</b> <br />
                 {{ product.price }}&#8376;
               </div>
               <div class="basketProductDescriptions basketColor">
-                <b>Цвет нити</b> <br />
-                {{ desc[1] }}
+                <b>{{ t("Цвет нити") }}</b> <br />
+                {{ t(desc[1]) }}
               </div>
               <div class="basketProductDescriptions basketSize">
-                <b>Размер</b> <br />{{ desc[2] }}
+                <b>{{ t("Размер") }}</b> <br />{{ t(desc[2]) }}
               </div>
               <div class="basketProductDescriptions basketmaterial">
-                <b>Материал</b> <br />
-                {{ desc[3] }}
+                <b>{{ t("Материал") }}</b> <br />
+                {{ t(desc[3]) }}
               </div>
               {% endif %} {% endfor %}
             </div>
@@ -89,17 +88,17 @@
         </section>
       </article>
       {% endfor %} {% endif %}
-      <div id="basketEmpty" {% if basket %}hidden{% endif %}><h2>Товары пока не добавлены</h2><a href="{{ url_for('web.shop') }}">Перейти в каталог</a></div>
+      <div id="basketEmpty" {% if basket %}hidden{% endif %}><h2>{{ t("Товары пока не добавлены") }}</h2><a href="{{ url_for('web.shop') }}">{{ t("Перейти в каталог") }}</a></div>
     </div>
   </section>
   <section id="basketRight">
     <article id="basketProductsPay">
-      <h2 style="font-size: 2rem">Товары</h2>
+      <h2 style="font-size: 2rem">{{ t("Товары") }}</h2>
     </article>
     <article id="basketPay"></article>
     <article id="basketBhtWhatsAppDiv">
       <button type="button" id="basketWhatsAppBth" disabled>
-        <span>Оформить через WhatsApp</span>
+        <span>{{ t("Оформить через WhatsApp") }}</span>
       </button>
     </article>
     <form method="POST" id="ProfilAddSplit">
@@ -112,7 +111,7 @@
           margin: 25px 0 10px;
         "
       >
-        <h2 style="font-size: 2rem">Добавить адрес</h2>
+        <h2 style="font-size: 2rem">{{ t("Добавить адрес") }}</h2>
       </div>
       <div
         id="ProfilAddInps"
@@ -122,11 +121,11 @@
           <img
             src="/static/icon/black/tochka.png"
             class="ProfilAddImgs"
-            alt="Имя"
+            alt="{{ t("Имя") }}"
           />
           <input
             type="text"
-            placeholder="Название (можете видеть только вы)"
+            placeholder="{{ t("Название (можете видеть только вы)") }}"
             class="ProfilAddInp"
             name="name"
             id="basketName"
@@ -136,11 +135,11 @@
           <img
             src="/static/icon/black/tochka.png"
             class="ProfilAddImgs"
-            alt="Город"
+            alt="{{ t("Город") }}"
           />
           <input
             type="text"
-            placeholder="Город"
+            placeholder="{{ t("Город") }}"
             class="ProfilAddInp"
             name="city"
             id="basketCity"
@@ -150,11 +149,11 @@
           <img
             src="/static/icon/black/tochka.png"
             class="ProfilAddImgs"
-            alt="Улица"
+            alt="{{ t("Улица") }}"
           />
           <input
             type="text"
-            placeholder="Улица"
+            placeholder="{{ t("Улица") }}"
             class="ProfilAddInp"
             name="street"
             id="basketStreet"
@@ -164,11 +163,11 @@
           <img
             src="/static/icon/black/tochka.png"
             class="ProfilAddImgs"
-            alt="Дом"
+            alt="{{ t("Дом") }}"
           />
           <input
             type="text"
-            placeholder="Дом"
+            placeholder="{{ t("Дом") }}"
             class="ProfilAddInp"
             name="home"
             id="basketHome"
@@ -178,11 +177,11 @@
           <img
             src="/static/icon/black/tochka.png"
             class="ProfilAddImgs"
-            alt="Квартира"
+            alt="{{ t("Квартира") }}"
           />
           <input
             type="text"
-            placeholder="Квартира (не обязательно)"
+            placeholder="{{ t("Квартира (не обязательно)") }}"
             class="ProfilAddInp"
             name="flat"
             id="basketFlat"
@@ -206,7 +205,7 @@
           type="button"
           style="width: 90%"
         >
-          <span>Добавить</span>
+          <span>{{ t("Добавить") }}</span>
         </button>
       </div>
     </form>

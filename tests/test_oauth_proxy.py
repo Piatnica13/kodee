@@ -149,7 +149,7 @@ class OAuthTests(unittest.TestCase):
         with self.client.session_transaction() as state:
             self.assertEqual(state['user_id'],user.id)
             self.assertFalse(state['admin'])
-        self.client.get('/logout')
+        self.client.post('/logout', data={'csrf_token': self.csrf()})
         self.begin()
         self.assertEqual(self.finish().location, '/')
         self.assertEqual(User.query.filter_by(google_sub='google-person-1').count(), 1)
@@ -225,7 +225,7 @@ class OAuthTests(unittest.TestCase):
         self.assertEqual(self.finish().location,'/profil')
         self.assertEqual(db.session.get(User,self.user.id,populate_existing=True).google_sub,'google-person-1')
         self.client.post('/profil/update_user',data={'csrf_token':self.csrf(),'name':'Tester','email':'changed@example.com'})
-        self.client.get('/logout')
+        self.client.post('/logout', data={'csrf_token': self.csrf()})
         self.begin()
         self.assertEqual(self.finish().location,'/')
         with self.client.session_transaction() as state:
@@ -238,7 +238,7 @@ class OAuthTests(unittest.TestCase):
         self.login()
         self.assertEqual(self.client.post('/profil/google/link').status_code,400)
         self.begin(link=True)
-        self.client.get('/logout')
+        self.client.post('/logout', data={'csrf_token': self.csrf()})
         self.assert_rejected()
         self.assertFalse(self.token_requests)
 

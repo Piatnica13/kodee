@@ -4,6 +4,13 @@ The seed only inserts missing rows, so this presentation layer also applies to
 existing databases without overwriting merchant-managed facts.
 """
 
+import json
+from pathlib import Path
+
+
+KAZAKH_PRODUCTS = json.loads(Path(__file__).with_name('product_editorial_kk.json').read_text(encoding='utf-8'))
+
+
 PUBLIC_NAMES = {
     # The bundled one-sided photo is marked 925 while the database says gold.
     # Keep the public label neutral until the workshop reconciles SKU and photos.

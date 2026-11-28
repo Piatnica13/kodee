@@ -1,13 +1,14 @@
 import os
 from urllib.parse import urlsplit
-from flask import Flask
+from flask import Flask, request
 from flask_wtf import CSRFProtect
 from flask_cors import CORS
 from db.models import db
-from config import Config, load_environment
+from config import Config, load_environment, validate_production_config
 from web.app.log import setup_logging
 from web.app.admin import admin
 from web.app.headers import init_headers
+from web.app.i18n import init_languages
 from web.app.proxy import init_proxy
 from web.app.oauth import init_oauth
 
@@ -43,6 +44,7 @@ def create_app(test_config=None):
         LOG_DIR=os.getenv('LOG_DIR', 'logs'),
         PRODUCT_IMAGES_DIR=os.getenv('PRODUCT_IMAGES_DIR') or None,
         PUBLIC_HTTPS=env_bool('PUBLIC_HTTPS', render_https),
+        KODEE_PRODUCTION=env_bool('KODEE_PRODUCTION', False),
         APP_BASE_URL=base,
         SESSION_COOKIE_SECURE=env_bool('SESSION_COOKIE_SECURE', urlsplit(base).scheme == 'https'),
         TRUSTED_HOSTS=[value.strip() for value in os.getenv('TRUSTED_HOSTS', '').split(',') if value.strip()],
@@ -60,9 +62,12 @@ def create_app(test_config=None):
         app.config.update(test_config)
     if not app.secret_key or not app.config.get('SQLALCHEMY_DATABASE_URI'):
         raise RuntimeError('Задайте SECRET_KEY и DATABASE_URL')
-    setup_logging(app)
     init_headers(app)
+    init_languages(app)
     init_proxy(app)
+    if app.config['KODEE_PRODUCTION']:
+        validate_production_config(app.config)
+    setup_logging(app)
     db.init_app(app)
     admin.init_app(app)
     init_oauth(app)
@@ -70,6 +75,14 @@ def create_app(test_config=None):
     from bot.api.api import bot_api
     app.register_blueprint(web_api)
     app.register_blueprint(bot_api)
+
+    @app.before_request
+    def limit_auth_body():
+        if request.method == 'POST' and request.endpoint in {
+            'web.reg_user', 'web.log_user', 'web.google_signup_consent', 'web.link_google', 'web.logout',
+        }:
+            request.max_content_length = 16 * 1024
+
     csrf = CSRFProtect(app)
     csrf.exempt(bot_api)
     CORS(app, origins=[app.config['APP_BASE_URL']], supports_credentials=True,

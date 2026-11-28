@@ -64,6 +64,60 @@ class SeoTests(unittest.TestCase):
             self.assertNotIn('noindex', response.headers.get('X-Robots-Tag', ''))
         self.assertEqual(self.client.get('/product/hidden').status_code, 404)
 
+    def test_storefront_language_follows_navigation_and_search(self):
+        db.session.add(Product(name='Кулон «Самолёт»', short_name='Самолёт', price=100,
+            weight=1, concept='Путешествия и приключения', category='Кулон',
+            descriptions='Описание', slug='samolet'))
+        db.session.commit()
+
+        returns = self.client.get('/return-policy?lang=kk')
+        self.assertEqual(returns.headers['Content-Language'], 'kk')
+        self.assertIn('Қайтару және айырбастау', returns.get_data(as_text=True))
+        self.assertNotIn('adilet.zan.kz', returns.get_data(as_text=True))
+        self.assertIn('return-policy-consumer-rights', returns.get_data(as_text=True))
+        self.assertNotIn('www.gov.kz', self.client.get('/contact').get_data(as_text=True))
+        product = self.client.get('/product/samolet').get_data(as_text=True)
+        self.assertIn('Кулон «Самолёт»', product)
+        self.assertIn('<option value="Красный">Қызыл</option>', product)
+        results = self.client.get('/search', query_string={'query': 'Ұшақ'}).get_json()
+        self.assertEqual([item['slug'] for item in results], ['samolet'])
+        self.assertEqual(results[0]['name'], 'Кулон «Самолёт»')
+        self.assertIn('Брал на подарок жене, очень понравилось.', self.client.get('/').get_data(as_text=True))
+
+        login = self.client.get('/login?next=%2Fproduct%2Fsamolet').get_data(as_text=True)
+        self.assertIn('/login?next=%2Fproduct%2Fsamolet&amp;lang=ru', login)
+        self.client.get('/login?lang=ru')
+        home = self.client.get('/')
+        self.assertEqual(home.headers['Content-Language'], 'ru')
+        self.assertIn('<html lang="ru">', home.get_data(as_text=True))
+
+    def test_search_matches_cyrillic_case_in_product_names(self):
+        for slug, name in [('beskonechnost', 'Бесконечность'),
+                           ('beskonechnost-love', 'Бесконечность love'), ('samolet', 'Самолёт')]:
+            db.session.add(Product(name=f'Кулон «{name}»', short_name=name, price=100,
+                weight=1, concept='Символы', category='Кулон', descriptions='Описание', slug=slug))
+        db.session.commit()
+
+        for language in ('ru', 'kk'):
+            self.client.get(f'/shop?lang={language}')
+            for query in ('бесконечность', 'БЕСКОНЕЧНОСТЬ'):
+                results = self.client.get('/search', query_string={'query': query}).get_json()
+                self.assertEqual([item['slug'] for item in results], ['beskonechnost', 'beskonechnost-love'])
+            results = self.client.get('/search', query_string={'query': 'самолет'}).get_json()
+            self.assertEqual([item['slug'] for item in results], ['samolet'])
+
+    def test_help_contains_the_return_policy_and_standalone_size_guide(self):
+        for language, heading in [('ru', 'Возврат и обмен'), ('kk', 'Қайтару және айырбастау')]:
+            help_page = self.client.get(f'/help/primary?lang={language}').get_data(as_text=True)
+            self.assertIn(f'<h2>{heading}</h2>', help_page)
+            self.assertEqual(help_page.count('href="/return-policy"'), 1)
+            self.assertIn('href="/help/size"', help_page)
+            for path in ('/', '/shop', '/contact', '/product/sun', '/help/size'):
+                self.assertNotIn('href="/return-policy"', self.client.get(path).get_data(as_text=True), path)
+            size = self.client.get('/help/size').get_data(as_text=True)
+            self.assertIn('class="help-card help-size-guide"', size)
+            self.assertIn('href="/help/primary"', size)
+
     def test_private_pages_noindex_and_profile_redirect(self):
         for path in ['/login', '/register', '/profil', '/basket', '/admin/']:
             self.assertIn('noindex', self.client.get(path).headers.get('X-Robots-Tag', ''))

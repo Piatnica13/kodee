@@ -8,14 +8,15 @@ body{
 #MenuFixed {
   width: 100%;
   position: fixed;
-  color: var(--main-bg);
+  top: 0;
+  background-color: var(--main-bg);
+  color: var(--black);
   z-index: 1001;
   transform: translateY(-100%);
-  transition: transform 1s ease-in-out;
   display: flex;
   justify-content: center;
-  transition: all 0.2s ease-in-out, transform 1s ease-in-out, opacity 0.6s ease-in-out;
-  border-bottom: black 2px solid;  
+  transition: transform .48s ease-out, opacity .35s ease-in-out;
+  border-bottom: 2px solid var(--border);
 }
 #MenuFixed.visible {
   transform: translateY(0);
@@ -30,37 +31,8 @@ body{
   max-width: 2000px;
   position: relative;
 }
-/*настройки под меню для телефонов*/
-#PodMenuPh{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: absolute;
-  width: 100%;
-  height: calc(20px + 100vh);
-  background-color: var(--main-bg);
-  top: -20px;
-  justify-content: center;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s linear, transform 0.3s linear;
-  transform: translateY(0px);
-  z-index: -1;
-  text-align: center;
-}
-#PodMenuPh.open{
-  transform: translateY(-40px);
-}
-.PodTextPh{
-  font-size: 2rem;
-  margin: 10px;
-  text-decoration: none;
-  color: var(--black);
-}
-.PodTextDiv{
-  margin: 10px;
-}
+#PodMenuPh,
+#PodPoiskPh { display: none; }
 
 /*настройки под меню*/
 #PodMenu{
@@ -69,7 +41,7 @@ body{
   bottom: 0px;
   height: 0px;
   overflow: hidden; /* Скрытие содержимого при уменьшении высоты */
-  transition: all 0.3s ease-in-out, color 0.5s ease-in-out, background-color 0.5s ease-in-out;
+  transition: height 0.3s ease-in-out;
   z-index: 1;
   display: flex;
 }
@@ -198,50 +170,56 @@ nav ul li{
   font-size: 23px;
   position: relative;
   left: 23px;
-  transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
 }
 /*БУРГЕР МЕНЮ*/
 
+.nav-container {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
 .nav-container .checkbox {
-  position: absolute;
-  top: 27.5px;
   display: block;
-  align-items: center;
-  height: 42px;
-  width: 42px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   z-index: 5;
   opacity: 0;
   cursor: pointer;
 }
 .hamburger-lines {
-  display: block;
-  height: 29px;
-  width: 37.5px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  position: relative;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
 }
-
-.hamburger-lines .line  {
-  display: block;
-  height: 3px;
+.hamburger-lines .line {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 0;
   width: 100%;
+  height: 2px;
   border-radius: 15px;
   background: var(--black);
+  transform-origin: center;
+  transition: transform .28s ease-in-out, opacity .2s ease;
 }
-
-.nav-container .hamburger-lines .line1 {
-  transform-origin: 0% 0%;
-  transition: transform 0.4s ease-in-out, color 0.5s ease-in-out, background 0.5s ease-in-out;
+.hamburger-lines .line1 { transform: translateY(-9px); }
+.hamburger-lines .line3 { transform: translateY(9px); }
+.checkbox:checked + .hamburger-lines .line1 { transform: rotate(45deg); }
+.checkbox:checked + .hamburger-lines .line2 { opacity: 0; }
+.checkbox:checked + .hamburger-lines .line3 { transform: rotate(-45deg); }
+.checkbox:focus-visible + .hamburger-lines {
+  outline: 2px solid var(--black);
+  outline-offset: 5px;
 }
-
-.nav-container .hamburger-lines .line2 {
-  transition: transform 0.2s ease-in-out, color 0.5s ease-in-out, background 0.5s ease-in-out;
-}
-
-.nav-container .hamburger-lines .line3 {
-  transform-origin: 0% 100%;
-  transition: transform 0.4s ease-in-out, color 0.5s ease-in-out, background 0.5s ease-in-out;
+@media (hover: hover) {
+  .checkbox:hover:not(:checked) + .hamburger-lines .line1 { transform: translateY(-11px); }
+  .checkbox:hover:not(:checked) + .hamburger-lines .line3 { transform: translateY(11px); }
 }
 /*выпадающее меню с номером*/
 #strelkaMenuOp{
@@ -328,7 +306,6 @@ nav ul li{
   align-items: start;
   position: relative;
   color: var(--black);
-  transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
 
 }
 .PodRDivs{
@@ -359,7 +336,7 @@ nav ul li{
   cursor: pointer;
 }
 #menuPlaseForPoisk{
-  width: 100%;
+  width: calc(100vw - 430px);
   max-width: 1670px;
   z-index: 10;
   position: relative;
@@ -371,29 +348,40 @@ nav ul li{
   margin: 15px;
   font-size: 20px;
 }
+#menuPoisk, #menuPoiskk { background-color: var(--add-bg); color: var(--black); font-family: inherit; }
+#menuPlaseForResult .DivInfo:hover .BthInfo,
+#menuPlaseForResultt .DivInfo:hover .BthInfo { color: var(--black); text-decoration-thickness: 2px; }
 #menuPoiskImg{
+  pointer-events: none;
   width: 22.5px;
   margin: 21.5px;
   position: absolute;
 }
 #poisk{
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+#poisk:focus-visible {
+  outline: 2px solid currentColor;
 }
 .product-card{
   position: relative;
   display: flex;
   flex-direction: column;
   max-height: 566px;
-  transition: all 0.3s ease;  
   color: var(--black);
-  transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
 
 } 
 .product-imagee{
   width: 125px;
   aspect-ratio: 1 / 1;
   background-color: var(--add-bg);
-  transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
   border-radius: 3px;
 }
 .Con2Icon{
@@ -412,7 +400,7 @@ nav ul li{
   flex-direction: row;
 }
 .DivInfo:hover .BthInfo{
-  color: var(--shadow);
+  color: var(--black);
 }
 .test{
   position: relative;
@@ -463,40 +451,14 @@ nav ul li{
   display: flex;
   flex-direction: row;
   gap: 50px;
-  max-width: 87.5%;
+  max-width: calc(100vw - 530px);
   overflow-x: auto;
   margin-left: 20px;
   height: 80%;
   overflow-y:hidden;
 }
-#menuPlaseForResultt{
-  display: flex;
-  flex-direction: row;
-  gap: 50px;
-  overflow-x: auto;
-  height: 80%;
-}
-#menuPlaseForPoiskk{
-  display: none;
-  flex-direction: column;
-  height: 500px;
-  align-items: center;
-  position: relative;
-  opacity: 0;
-  transition: opacity 0.3s ease-in-out;
-}
-#menuPoiskImgg{
-  width: 22.5px;
-  margin: 0px;
-  position: absolute;
-  left: 2.5%;
-  top: 34px;
-}
-#menuPoiskk{
-  width: 90%;
-  height: 35px;
-  font-size: 20px;
-  margin: 25px 0;
+@media (min-width: 2101px) {
+  #menuPlaseForResult { max-width: 1450px; }
 }
 @media screen and (min-width: 1920px) {
   #contenerMenu{
@@ -532,66 +494,161 @@ nav ul li{
     width: 223px;
   }
 }
-@media screen and (max-width: 767px){
-  #contenerMenu{
-    height: 65px;
+@media (max-width: 767px) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { width: 0; height: 0; }
+
+  html.mobile-overlay-open,
+  html.mobile-overlay-open body {
+    overflow: hidden;
+    overscroll-behavior: none;
   }
-  #logo{
-    width: 120px;
+  #MenuFixed {
+    --menu-header-height: 65px;
   }
-  .product-imagee{
-    width: 200px;
+  #MenuFixed.mobile-search-open,
+  #MenuFixed.mobile-navigation-open {
+    top: var(--menu-viewport-top, 0px);
   }
-  #left{
-    width: 150px;
+  #contenerMenu {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    height: var(--menu-header-height);
+    padding-inline: 6px;
   }
-  #rihgt{
-    width: 150px;
+  #contenerMenu #rihgt {
+    width: auto;
+    justify-self: start;
   }
-  .hi{
-    display: none;
+  #contenerMenu #left {
+    justify-self: end;
+    width: auto;
+    gap: 0;
   }
-  .img{
-    width: 35px;
-  }
-  .nav-container .checkbox {
+  #divLogo { justify-self: center; }
+  #divLogo a, #logo { display: block; }
+  #logo { width: clamp(84px, calc(40vw - 44px), 120px); }
+  .hi, #profil, #moiPokupki, #PodMenu { display: none; }
+  .img { width: 34px; }
+  #PodMenuPh,
+  #PodPoiskPh {
+    display: block;
     position: absolute;
-    display: block;
-    height: 45px;
-    width: 45px;
-    top: 10px;
-    z-index: 5;
+    inset-inline: 0;
+    top: 100%;
+    height: calc(var(--menu-viewport-height, 100vh) - var(--menu-header-height));
+    height: calc(var(--menu-viewport-height, 100dvh) - var(--menu-header-height));
+    box-sizing: border-box;
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--cookie-panel-height, 0px));
+    background-color: var(--main-bg);
     opacity: 0;
-    cursor: pointer;
+    transform: translateY(-8px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .28s ease, transform .28s ease, visibility 0s linear .28s;
   }
-  .hamburger-lines {
-    display: block;
-    width: 37px;
-    z-index: 2;
+  #PodMenuPh {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #PodPoiskPh { overflow: hidden; }
+  #MenuFixed.mobile-navigation-open #PodMenuPh,
+  #MenuFixed.mobile-search-open #PodPoiskPh {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .mobile-menu-preferences {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 16px 0;
+  }
+  .mobile-menu-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 16px;
+  }
+  .mobile-menu-links a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    box-sizing: border-box;
+    min-height: 58px;
+    height: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--add-bg);
+    color: var(--black);
+    text-decoration: none;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .mobile-menu-links img { flex: none; object-fit: contain; }
+  #menuPlaseForPoiskk {
+    box-sizing: border-box;
+    position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 12px;
+    height: 100%;
+    padding: 12px 14px;
+    overflow: hidden;
   }
-  .hamburger-lines .line  {
-    display: block;
-    height: 2px;
+  #menuPoiskImgg {
+    pointer-events: none;
+    position: absolute;
+    top: 23px;
+    left: 23px;
+    width: 22px;
+  }
+  #menuPoiskk {
+    box-sizing: border-box;
+    flex: none;
     width: 100%;
-    border-radius: 15px;
-    background: var(--black);
+    height: 44px;
+    margin: 0;
+    padding-inline: 36px 12px;
+    font-size: 16px;
   }
-  #PodMenu{
-    display: none;
+  #menuPlaseForResultt {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
-  #left{
-    gap: 0px;
+  #menuPlaseForResultt .menuProductDiv > a {
+    display: block;
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
   }
+  #menuPlaseForResultt .product-card {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 2px 12px;
+    align-items: center;
+    min-height: 76px;
+  }
+  #menuPlaseForResultt .product-imagee {
+    width: 76px;
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+  #menuPlaseForResultt .product-title { margin: 0; overflow-wrap: anywhere; }
+  #menuPlaseForResultt .product-price { margin: 0; font-weight: 600; }
+  #menuPlaseForResultt .DivInfo { display: none; }
 }
-@media screen and (max-width: 450px) {
-  #sumka{
-    display: none;
-  }
-  #rihgt, #left{
-    width: 60px;
-    gap: 0px;
-  }
+@media (max-width: 450px) {
+  #izbranoe { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #MenuFixed, #PodMenu, #PodMenuPh, #PodPoiskPh, .hamburger-lines .line { transition: none; }
 }

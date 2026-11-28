@@ -27,25 +27,17 @@
          url('../fonts/felidae-regular.ttf') format('truetype');
 }
 
-/* Light theme also works before scripts and with JavaScript disabled. */
-:root {
-    --main-bg: #fffaf5; --add-bg: #e5d7cc; --black: #3a3a3a; --white: #000;
-    --grey: #b8ada6; --border: #decabc; --shadow: #f2e0d5;
-    --gradient: linear-gradient(145deg, #f7eee7, #fffaf5, #f1e8dd);
-    --main-footer: #e5d7cc; --add-footer: #d2c2b5;
-}
 [data-aos]:not(.aos-init) { opacity: 1; transform: none; }
 
 body, html{
     margin: 0px;
     padding: 0px;
-    font-family: "FranksRus-Regular", sans-serif;
+    font-family: var(--kazakh-font, "FranksRus-Regular", sans-serif);
     letter-spacing: 1px;
     overflow-x: hidden;
     box-sizing: border-box;
     background-color: var(--main-bg);
     color: var(--white);
-    transition: background 0.5s ease-in-out, color 0.5s ease-in-out;
 }
 body{
     display: flex;
@@ -72,8 +64,7 @@ html::-webkit-scrollbar-thumb:hover {
     background-color: var(--border); 
 }
 button{
-    transition: scale 0.2s linear, transform 0.1s linear, box-shadow 0.5s linear,
-    color 0.5s ease-in-out, background 0.5s ease-in-out;
+    transition: scale 0.2s linear, transform 0.1s linear, box-shadow 0.2s linear;
     box-shadow: 1px 3px var(--shadow);
     border-radius: 999px;
     border-style: none;
@@ -95,7 +86,8 @@ input[type="text"], input[type="number"], input[type="password"], input[type="em
     border-width: 2px;
     border-color: var(--border);
     border-style:solid;
-    background-color: white;
+    background-color: var(--main-bg);
+    color: var(--black);
     transition: border 0.5s, box-shadow 0.5s;
     padding-left: 30px;
 }
@@ -110,12 +102,7 @@ input[type="text"]:focus{
     display: flex;
     flex-direction: column;
     position: relative;
-    opacity: 0;
     align-items: center;
-    transition: opacity 1s ease-in-out;
-}
-@media (prefers-reduced-motion: reduce) {
-    #Body, body { transition-duration: 0.01ms !important; }
 }
 .div100px{
     width: 100%; 
@@ -123,9 +110,6 @@ input[type="text"]:focus{
     flex-shrink: 0; 
     position: relative; 
     background: var(--main-bg);
-}
-p, a, div, article, img{
-    transition: background 0.5s ease-in-out, color 0.5s ease-in-out, border 0.5s ease-in-out, before 0.5s ease-in-out;
 }
 #menu-placeholder{
     position: absolute;

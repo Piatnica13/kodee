@@ -1,7 +1,6 @@
 {% extends "baseForReg.html" %} {% block title %}
 <title>
-  Вход — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА ЛЕСКЕ |
-  КАРАГАНДА
+  {{ t("Вход — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА ЛЕСКЕ |\n  КАРАГАНДА") }}
 </title>
 {% endblock %} {% block style %}
 <link rel="stylesheet" href="/static/css/login.css" />
@@ -11,7 +10,7 @@
 <!-- Обработчик сообщений -->
 {% with messages = get_flashed_messages(with_categories=true) %} {% if messages
 %} {% for category, message in messages %}
-<div class="message-box">{{ message }}</div>
+<div class="message-box">{{ t(message) }}</div>
 {% endfor %} {% endif %} {% endwith %}
 
 <section id="Contener">
@@ -27,7 +26,7 @@
       </div>
     </a>
     <article>
-      <h1 id="MainText">ВХОД</h1>
+      <h1 id="MainText">{{ t("ВХОД") }}</h1>
     </article>
     <form
       method="post"
@@ -48,7 +47,7 @@
             autocomplete="email"
             required
             type="email"
-            placeholder="E-mail"
+            placeholder="{{ t('E-mail') }}"
             id="email"
             name="email"
             class="test"
@@ -62,7 +61,7 @@
           />
           <input
             type="password"
-            placeholder="Пароль"
+            placeholder="{{ t('Пароль') }}"
             autocomplete="current-password"
             required
             id="InpPass"
@@ -82,7 +81,7 @@
             class="ImgPass"
           />
         </article>
-        <button id="ButtonSignIn" type="submit">Вход</button>
+        <button id="ButtonSignIn" type="submit">{{ t("Вход") }}</button>
       </div>
     </form>
     {% if config.GOOGLE_CLIENT_ID and config.GOOGLE_CLIENT_SECRET %}
@@ -90,7 +89,7 @@
     {% endif %}
     <div>
       <p id="loginP">
-        Еще нет аккаунта? <a href="{{ url_for('web.register', next=return_to) if return_to else url_for('web.register') }}" id="LogIn">Регистрация</a>
+        {{ t("Еще нет аккаунта?") }} <a href="{{ url_for('web.register', next=return_to) if return_to else url_for('web.register') }}" id="LogIn">{{ t("Регистрация") }}</a>
       </p>
     </div>
   </div>

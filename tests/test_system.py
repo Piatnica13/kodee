@@ -103,6 +103,19 @@ class SystemTests(unittest.TestCase):
         return self.client.post('/login/log_user', data={'email': 'admin@example.com' if admin else 'tester@example.com',
             'password': 'admin-testing-password' if admin else 'test-password', 'csrf_token': csrf})
 
+    def test_favorites_deep_link_opens_initial_panel_after_sign_in(self):
+        path = '/profil?tab=favorites'
+        guest = self.client.get(path, follow_redirects=True)
+        self.assertEqual(guest.request.path, '/login')
+        self.assertEqual(guest.request.args['next'], path)
+
+        signed_in = self.client.post('/login/log_user', data={'email': 'tester@example.com',
+            'password': 'test-password', 'csrf_token': self.csrf(), 'next': path})
+        self.assertEqual(signed_in.headers['Location'], path)
+        profile = self.client.get(path).get_data(as_text=True)
+        self.assertIn('data-profile-panel="profile" hidden', profile)
+        self.assertIn('data-profile-panel="favorites">', profile)
+
     def post_json(self, url, data):
         return self.client.post(url, json=data, headers={'X-CSRFToken': self.csrf()})
 
@@ -169,6 +182,50 @@ class SystemTests(unittest.TestCase):
         self.assertEqual(self.client.get('/admin/').status_code, 302)
         self.assertEqual(self.client.get('/admin/panel').status_code, 302)
 
+    def test_admin_rotation_revokes_elevation_and_rejects_old_password(self):
+        self.login(admin=True)
+        self.assertEqual(self.client.get('/admin/').status_code, 200)
+        with patch.dict(self.app.config, {'ADMIN_PASSWORD': 'new-admin-testing-password'}):
+            self.assertEqual(self.client.get('/admin/').status_code, 302)
+            self.client.post('/logout', data={'csrf_token': self.csrf()})
+            self.login(admin=True)
+            self.assertEqual(self.client.get('/profil').location, '/login')
+
+    def test_password_login_limit_is_shared_by_account_across_clients(self):
+        email = self.user.email
+        with patch('web.app.auth_limits.time', NS(time=lambda: 600)):
+            for _ in range(10):
+                response = self.client.post('/login/log_user', data={
+                    'csrf_token': self.csrf(), 'email': email.upper(), 'password': 'incorrect',
+                })
+                self.assertEqual(response.status_code, 302)
+            self.client = self.app.test_client()
+            token = self.csrf()
+            response = self.client.post('/login/log_user', data={
+                'csrf_token': token, 'email': email, 'password': 'test-password',
+            }, environ_overrides={'REMOTE_ADDR': '192.0.2.10'})
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.headers['Retry-After'], '300')
+            self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        with patch('web.app.auth_limits.time', NS(time=lambda: 900)):
+            self.login()
+            self.assertEqual(self.client.get('/profil').status_code, 200)
+
+    def test_logout_requires_post_and_csrf(self):
+        self.login()
+        self.assertEqual(self.client.get('/logout').status_code, 405)
+        self.assertEqual(self.client.post('/logout').status_code, 400)
+        profile = self.client.get('/profil')
+        self.assertEqual(profile.headers['Cache-Control'], 'no-store')
+        self.assertIn('action="/logout" method="post"', profile.get_data(as_text=True))
+        response = self.client.post('/logout', data={'csrf_token': self.csrf()})
+        self.assertEqual(response.location, '/')
+        self.assertEqual(self.client.get('/profil').location, '/login')
+
+    def test_auth_requests_have_a_small_body_limit(self):
+        result = self.client.post('/login/log_user', data={'csrf_token': self.csrf(), 'email': 'x' * 17000})
+        self.assertEqual(result.status_code, 413)
+
     def test_registration_validation_and_reserved_admin(self):
         from web.app.privacy import CONSENT_VERSION
         no_consent = self.client.post('/register/add_user', data={
@@ -223,7 +280,7 @@ class SystemTests(unittest.TestCase):
         self.login()
         self.client.post('/profil/update_user',data={'csrf_token':self.csrf(),'name':'Updated','email':'NEW@example.com'})
         self.assertEqual(db.session.get(User,self.user.id).email,'new@example.com')
-        self.client.get('/logout')
+        self.client.post('/logout', data={'csrf_token': self.csrf()})
         response=self.client.post('/login/log_user',data={'csrf_token':self.csrf(),'email':'new@example.com','password':'test-password'})
         self.assertEqual(response.status_code,302)
         with self.client.session_transaction() as state:
@@ -535,7 +592,7 @@ class SystemTests(unittest.TestCase):
                 'email': 'tester@example.com', 'password': 'wrong-password'})
             self.login()
             self.post_json('/add_favorite', {'product_id': self.product.id})
-            self.client.get('/logout')
+            self.client.post('/logout', data={'csrf_token': self.csrf()})
         events = [json.loads(call.args[1]) for call in info.call_args_list
                   if call.args and call.args[0] == 'user_action %s']
         self.assertEqual([(e['action'], e['outcome']) for e in events],

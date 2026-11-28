@@ -15,9 +15,9 @@ productForm.addEventListener("submit", async (event) => {
             body: formData
         });
         const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.error || 'Ошибка загрузки');
-        showToast('Изображения успешно добавлены');
+        if (!response.ok || !result.success) throw new Error(result.error || siteText('Ошибка загрузки'));
+        showToast(siteText('Изображения успешно добавлены'));
     }
-    catch(error){ showToast(error.message || 'Ошибка загрузки'); }
+    catch(error){ showToast(error.message || siteText('Ошибка загрузки')); }
 
 });

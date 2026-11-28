@@ -1,67 +1,63 @@
-#bodyHelp{
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: auto;
-    align-items: center;
-    max-width: 2000px;
+.help-page {
+    box-sizing: border-box;
+    width: min(100%, 1040px);
+    padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 40px) clamp(40px, 7vw, 72px);
+    color: var(--black);
+    font-family: var(--kazakh-font, system-ui, sans-serif);
+    line-height: 1.6;
+    letter-spacing: normal;
 }
-#helpAbout{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 90%;
-    height: auto;
-    background-color: var(--add-bg);
+.help-intro {
+    max-width: 640px;
+    margin: 0 auto clamp(24px, 5vw, 52px);
     text-align: center;
-    flex-direction: column;
-    border-radius: 20px;
-    margin: 25px;
-    transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
 }
-#helpTitle{
-    font-size: 2.2rem;
-    margin: 25px 0;
+.help-intro h1,
+.help-card h2 {
+    font-family: var(--kazakh-font, Georgia, serif);
+    line-height: 1.2;
 }
-#helpText{
-    max-width: 800px;
-    font-size: 1.2rem;
-    margin: 0px 50px 50px 50px;
+.help-intro h1 {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 6vw, 3.75rem);
 }
-
-#HelpDiv{
-    width: 95%;
+.help-intro p,
+.help-card p { margin: 0; }
+.help-grid {
     display: grid;
-    grid-template-columns: auto auto auto;
-    justify-content: center;
-    align-items: center;
-    gap: 25px;
-    margin-bottom: 25px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
-.helpDivs{
-    width: 100%;
-    height: 100%;
-    background-color: var(--add-bg);
-    border-radius: 20px;
-    text-align: center;
-    transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
+.help-card {
+    padding: clamp(16px, 3vw, 26px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background-color: var(--main-bg);
 }
-.helpText{
-    font-size: 1.2rem;
-    margin: 10px;
+.help-card h2 {
+    margin: 0 0 12px;
+    font-size: clamp(1.25rem, 3vw, 1.65rem);
+    text-wrap: balance;
 }
-@media screen and (max-width: 1024px) {
-    #HelpDiv{
-    grid-template-columns: auto auto;
-    }
+.help-card .help-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 14px;
 }
+.help-page a {
+    color: inherit;
+    text-underline-offset: .2em;
+}
+.help-page a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+.help-size-guide { max-width: 640px; margin-inline: auto; }
+.help-size-guide ol { padding-inline-start: 1.4em; margin-bottom: 0; }
+.help-size-guide li + li { margin-top: 8px; }
+.help-back { margin: 24px 0 0; text-align: center; }
 
-@media screen and (max-width: 550px) {
-    #helpText{
-        margin: 0px 10px 10px 10px;
-        font-size: 1.1rem;
-    }
-    #HelpDiv{
-    grid-template-columns: auto;
-    }
+@media (max-width: 620px) {
+    .help-grid { grid-template-columns: minmax(0, 1fr); }
 }

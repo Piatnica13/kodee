@@ -1,9 +1,12 @@
 """Explicit, idempotent schema maintenance; never run against data on import."""
 from collections import defaultdict
+from pathlib import Path
+from tempfile import TemporaryFile
 import click
 from flask import current_app
 from sqlalchemy import inspect, text
 from db.models import db, User, Product, Product_image
+from config import validate_production_config
 
 STOCK_COLUMNS = ('gold', 'silver', 'form_gold', 'form_silver', 'price', 'price_chet', 'weight', 'G')
 
@@ -78,6 +81,39 @@ def upgrade_schema():
 
 
 def register_commands(app):
+    @app.cli.command('check-deploy')
+    def check_deploy():
+        """Check production settings, required database columns and image storage."""
+        from sqlalchemy.exc import SQLAlchemyError
+
+        try:
+            validate_production_config(current_app.config)
+        except ValueError as error:
+            raise click.ClickException(str(error)) from None
+        try:
+            schema = inspect(db.engine)
+            tables = set(schema.get_table_names())
+            missing = []
+            for table in db.metadata.sorted_tables:
+                present = {column['name'] for column in schema.get_columns(table.name)} if table.name in tables else set()
+                missing.extend(f'{table.name}.{column.name}' for column in table.columns if column.name not in present)
+        except SQLAlchemyError:
+            raise click.ClickException('Не удалось проверить PostgreSQL. Проверьте подключение и права доступа.') from None
+        if missing:
+            raise click.ClickException('Требуется upgrade-db. Отсутствуют поля: ' + ', '.join(missing))
+
+        image_dir = current_app.config['PRODUCT_IMAGES_DIR']
+        if not image_dir or not Path(image_dir).is_absolute():
+            raise click.ClickException('Задайте абсолютный путь PRODUCT_IMAGES_DIR на постоянном диске')
+        try:
+            Path(image_dir).mkdir(parents=True, exist_ok=True)
+            with TemporaryFile(dir=image_dir) as probe:
+                probe.write(b'kodee')
+                probe.flush()
+        except OSError:
+            raise click.ClickException('Приложение не может записывать изображения в PRODUCT_IMAGES_DIR') from None
+        click.echo('Настройки, схема PostgreSQL и запись изображений проверены')
+
     @app.cli.command('upgrade-db')
     def upgrade_db():
         """Create missing tables and apply audited schema constraints."""
@@ -108,6 +144,25 @@ def register_commands(app):
         from db.add_products import allProducts
         count = allProducts(db, current_app)
         click.echo(f'Добавлено товаров: {count}')
+
+    @app.cli.command('update-catalog-prices')
+    def update_catalog_prices():
+        """Apply exact, unique names from .price.txt to existing catalogue rows."""
+        if db.engine.dialect.name != 'sqlite':
+            raise click.ClickException('Обновление из .price.txt разрешено только для локальной SQLite')
+        from db.catalog_prices import PRICE_FILE, reconcile_prices
+        if not PRICE_FILE.is_file():
+            raise click.ClickException('Локальный файл .price.txt не найден')
+        products = Product.query.all()
+        applied, unmatched, ambiguous, malformed = reconcile_prices(products)
+        db.session.commit()
+        click.echo(f'Обновлено цен: {len(applied)}')
+        for line, name, _ in unmatched:
+            click.echo(f'Нет точного товара (строка {line}): {name}')
+        for line, name, _, count in ambiguous:
+            click.echo(f'Неоднозначно (строка {line}, совпадений {count}): {name}')
+        for line, raw in malformed:
+            click.echo(f'Некорректная строка {line}: {raw}')
 
     @app.cli.command('bot-status')
     def bot_status():

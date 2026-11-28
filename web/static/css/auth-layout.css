@@ -1,0 +1,44 @@
+:root {
+  --gradient-add: linear-gradient(100deg, #e2d4c3, #d6c1b3);
+}
+
+:root[data-theme="dark"] {
+  --gradient-add: linear-gradient(135deg, #626262, #494949);
+}
+
+/* Keep the original light fields legible inside the dark form. */
+[data-theme="dark"] :is(#loginForm, #regForm) .ImgInp input {
+  color: #242424;
+  color-scheme: light;
+}
+
+[data-theme="dark"] :is(#loginForm, #regForm) .ImgInp input::placeholder {
+  color: #59534f;
+  opacity: 1;
+}
+
+[data-theme="dark"] :is(#loginForm, #regForm) .ImgInp input:-webkit-autofill {
+  -webkit-text-fill-color: #242424;
+  box-shadow: inset 0 0 0 1000px #fff;
+}
+
+:root[lang="kk"] :is(#MainText, #loginP, #regP) {
+  font-family: var(--kazakh-font);
+}
+
+@media (max-width: 787px) {
+  #Contener {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-items: stretch;
+  }
+
+  #Forma {
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    justify-content: center;
+    padding-block: max(56px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  }
+}

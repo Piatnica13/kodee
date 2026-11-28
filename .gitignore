@@ -101,3 +101,6 @@ artifacts/
 .SEO_GROWTH_PLAN.md
 .SEO_LOCAL_REPORT.md
 .SEO_PRODUCT_TABLE.csv
+.count_product.py
+.count.txt
+count/

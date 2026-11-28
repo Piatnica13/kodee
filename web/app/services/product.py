@@ -1,10 +1,17 @@
 from flask import session, current_app, abort
 from db.models import Product, Product_image, db, Address
-from sqlalchemy import cast, String
+from sqlalchemy.orm import load_only
 from web.app.security import current_user
 from web.app.validation import positive_id, text
 from web.app.images import publish_images, MAX_IMAGE_BYTES
 from slugify import slugify
+from web.app.i18n import is_kazakh
+from web.app.seo import product_display_name
+from db.product_editorial import KAZAKH_PRODUCTS
+
+
+def search_text(value):
+    return value.casefold().replace('ё', 'е')
 
 
 class ProductService:
@@ -99,21 +106,25 @@ class ProductService:
             current_app.logger.debug("Пустой поисковый запрос.")
             return []
 
-        products = Product.query.filter(
-            (cast(Product.id, String).ilike(f"%{query}%")) |
-            (Product.name.ilike(f"%{query.capitalize()}%")) # type: ignore
-        ).filter_by(active=True).limit(10).all()
-
-        current_app.logger.info(f"Найдено {len(products)} товаров по запросу '{query}'.")
-
-        results = [{
-            "id": p.id,
-            "name": p.name,
-            "price": p.price,
-            "slug": p.slug,
-            "image": p.image()
-        } for p in products]
-
+        lookup = search_text(query)
+        aliases = KAZAKH_PRODUCTS if is_kazakh() else {}
+        products = (
+            Product.query.filter_by(active=True).order_by(Product.id)
+            .options(load_only(Product.id, Product.name, Product.short_name, Product.slug, Product.price))
+            .all()
+        )
+        results = []
+        for product in products:
+            name = product_display_name(product)
+            alias = aliases.get(product.slug, {}).get('search_alias')
+            searchable = (str(product.id), name, product.name, product.short_name, alias)
+            if any(value and lookup in search_text(value) for value in searchable):
+                results.append({
+                    'id': product.id, 'name': name, 'price': product.price,
+                    'slug': product.slug, 'image': product.image(),
+                })
+                if len(results) == 10:
+                    break
         return results
 
     @staticmethod

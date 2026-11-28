@@ -1,7 +1,6 @@
 {% extends "baseForReg.html" %} {% block title%}
 <title>
-  Регистрация — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА
-  ЛЕСКЕ | КАРАГАНДА
+  {{ t("Регистрация — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА\n  ЛЕСКЕ | КАРАГАНДА") }}
 </title>
 {% endblock %} {% block style %}
 <link rel="stylesheet" href="/static/css/register.css" />
@@ -11,7 +10,7 @@
 <!-- Обработчик сообщений -->
 {% with messages = get_flashed_messages(with_categories=true) %} {% if messages
 %} {% for category, message in messages %}
-<div class="message-box">{{ message }}</div>
+<div class="message-box">{{ t(message) }}</div>
 {% endfor %} {% endif %} {% endwith %}
 
 <section id="Contener">
@@ -27,9 +26,9 @@
       </div>
     </a>
     <article>
-      <h1 id="MainText">РЕГИСТРАЦИЯ</h1>
+      <h1 id="MainText">{{ t("РЕГИСТРАЦИЯ") }}</h1>
     </article>
-    {% if registration_error %}<p class="registration-error" role="alert">{{ registration_error }}</p>{% endif %}
+    {% if registration_error %}<p class="registration-error" role="alert">{{ t(registration_error) }}</p>{% endif %}
     <form
       method="post"
       id="regForm"
@@ -51,7 +50,7 @@
             name="name"
             value="{{ entered_name|default('') }}"
             alt="Name"
-            placeholder="Имя"
+            placeholder="{{ t('Имя') }}"
             autocomplete="username"
             required
           />
@@ -67,7 +66,7 @@
             id="email"
             name="email"
             value="{{ entered_email|default('') }}"
-            placeholder="E-mail"
+            placeholder="{{ t('E-mail') }}"
             id="email"
             autocomplete="email"
             required
@@ -81,11 +80,13 @@
           />
           <input
             type="password"
-            autocomplete="password"
+            autocomplete="new-password"
+            minlength="6"
+            maxlength="128"
             required
             id="password"
             name="password"
-            placeholder="Пароль"
+            placeholder="{{ t('Пароль') }}"
           />
           <img
             src="/static/icon/black/hide.png"
@@ -101,12 +102,12 @@
           />
         </article>
         {% include "_privacy_consent.html" %}
-        <button type="submit" id="ButtonSignIn">Регистрация</button>
+        <button type="submit" id="ButtonSignIn">{{ t("Регистрация") }}</button>
       </div>
     </form>
     {% if config.GOOGLE_CLIENT_ID and config.GOOGLE_CLIENT_SECRET %}{% include '_google_auth.html' %}{% endif %}
     <div>
-      <p id="regP">Уже есть аккаунт? <a href="{{ url_for('web.login', next=return_to) if return_to else url_for('web.login') }}" id="LogIn">Вход</a></p>
+      <p id="regP">{{ t("Уже есть аккаунт?") }} <a href="{{ url_for('web.login', next=return_to) if return_to else url_for('web.login') }}" id="LogIn">{{ t("Вход") }}</a></p>
     </div>
   </div>
 </section>

@@ -1,14 +1,16 @@
 """Validation shared by web forms and bot product operations."""
 import math
 from email_validator import validate_email, EmailNotValidError
+from web.app.i18n import translate
 
 
 def text(value, label, maximum, required=True):
     if not isinstance(value, str):
-        raise ValueError(f"Некорректное поле: {label}")
+        raise ValueError(translate('Некорректное поле: {label}').format(label=translate(label)))
     value = value.strip()
     if (required and not value) or len(value) > maximum or any(ord(c) < 32 and c not in '\n\r\t' for c in value):
-        raise ValueError(f"Проверьте поле {label} (до {maximum} символов)")
+        raise ValueError(translate('Проверьте поле {label} (до {maximum} символов)').format(
+            label=translate(label), maximum=maximum))
     return value
 
 

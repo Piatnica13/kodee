@@ -7,6 +7,8 @@ from web.app.services.user import UserService
 from web.app.services.product import ProductService
 from web.app.services.application import AppService
 from web.app.security import is_admin, current_user
+from web.app.auth_limits import limit_auth_attempts
+from web.app.validation import email as valid_email
 from web.app.log import log_action
 from werkzeug.exceptions import HTTPException
 from sqlalchemy.exc import IntegrityError
@@ -15,6 +17,7 @@ import re
 import time
 
 from web.app.privacy import CONSENT_VERSION
+from web.app.i18n import translate
 
 web_api = Blueprint("web", __name__)
 
@@ -27,7 +30,9 @@ def login_required(f):
             session.pop('user_id', None)
             session.pop('admin', None)
             if request.is_json:
-                return jsonify(success=False, error='Для этого действия войдите в аккаунт'), 401
+                return jsonify(success=False, error=translate('Для этого действия войдите в аккаунт')), 401
+            if request.endpoint == 'web.profil' and request.args.get('tab') == 'favorites':
+                return redirect(url_for('web.login', next=url_for('web.profil', tab='favorites')))
             return redirect('/login')
         return f(user=user, *args, **kwargs)
     return decorater
@@ -43,6 +48,13 @@ def admin_required(f):
     return decorated_function
 
 
+def json_message(result):
+    for key in ('message', 'error'):
+        if key in result:
+            result[key] = translate(result[key])
+    return jsonify(result)
+
+
 def json_payload():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
@@ -55,7 +67,7 @@ def json_payload():
 def validation_error(error):
     db.session.rollback()
     if request.is_json or request.endpoint == 'web.add_imgs':
-        return jsonify(success=False, error=str(error)), 400
+        return jsonify(success=False, error=translate(str(error))), 400
     flash(str(error))
     return redirect('/profil' if session.get('user_id') else '/register')
 
@@ -65,16 +77,20 @@ def integrity_error(error):
     db.session.rollback()
     current_app.logger.warning('Нарушение ограничения целостности данных')
     if request.is_json or request.endpoint == 'web.add_imgs':
-        return jsonify(success=False, error='Данные конфликтуют с существующей записью'), 409
+        return jsonify(success=False, error=translate('Данные конфликтуют с существующей записью')), 409
     flash('Проверьте данные: запись конфликтует с существующей')
     return redirect('/profil')
 
 
 @web_api.app_errorhandler(HTTPException)
 def http_error(error):
+    response = error.get_response()
     if request.is_json or request.path.startswith('/api/') or request.endpoint == 'web.add_imgs':
-        return jsonify(success=False, error=error.description), error.code
-    return render_template('error.html', code=error.code, title=error.description), error.code
+        response.set_data(current_app.json.dumps({'success': False, 'error': translate(error.description)}))
+        response.mimetype = 'application/json'
+    else:
+        response.set_data(render_template('error.html', code=error.code, title=error.description))
+    return response
 
 
 @web_api.route('/healthz')
@@ -121,7 +137,9 @@ def profil(user):
 
     favorite_products = Product.query.filter(Product.id.in_(user.favourites or []), Product.active.is_(True)).all()
 
-    return render_template("profil.html", user=user, favorite_products=favorite_products, formSplit=formSplit, formPass=formPass, formAdd=formAdd, formAddress=formAddress)
+    active_tab = 'favorites' if request.args.get('tab') == 'favorites' else 'profile'
+    return render_template("profil.html", user=user, favorite_products=favorite_products, active_tab=active_tab,
+                           formSplit=formSplit, formPass=formPass, formAdd=formAdd, formAddress=formAddress)
 
 @web_api.route('/profil/update_password', methods=["POST"])
 @login_required
@@ -199,7 +217,7 @@ def add_basket():
     result = ProductService.add_product_to_basket(data)
     log_action('basket.added', outcome='success' if result.get('success') else 'failure', product_id=data.get('product_id') if type(data.get('product_id')) is int else None)
 
-    return jsonify(result)
+    return json_message(result)
 
 # Удаление товара из корзины
 @web_api.route('/delete_basket', methods=['POST'])
@@ -209,7 +227,7 @@ def delete_basket(user):
     result = ProductService.delete_product_from_basket(user, data)
     log_action('basket.removed', outcome='success' if result.get('success') else 'failure', product_id=data.get('product_id') if type(data.get('product_id')) is int else None)
 
-    return jsonify(result)
+    return json_message(result)
 
 # ДОБАВЛЕНИЕ АДРЕСА
 @web_api.route('/add_address', methods=["POST"])
@@ -219,7 +237,7 @@ def addAddress(user):
     result = UserService.add_address(user, data)
     log_action('address.added')
 
-    return jsonify(result)
+    return json_message(result)
 
 
 # ДОБАВЛЕНИЕ ИЛИ УДАЛЕНИЕ ИЗБРАННОГО
@@ -230,7 +248,7 @@ def add_favorite():
     result = ProductService.add_or_delete_favorite_product(data)
     log_action('favorite.toggled', outcome='success' if result.get('success') else 'failure', product_id=data.get('product_id') if type(data.get('product_id')) is int else None)
 
-    return jsonify(result)
+    return json_message(result)
 
 
 # ПЕРЕДАЧА ВСЕХ ТОВАРОВ В JS
@@ -273,7 +291,7 @@ def category_labels():
     from web.app.seo import (engraving_summary, product_title, product_meta_description,
                              product_display_name, product_description, product_photo_alt,
                              product_gallery_images, format_price)
-    return {'category_label': lambda value: CATEGORY_LABELS.get(value, value),
+    return {'category_label': lambda value: translate(CATEGORY_LABELS.get(value, value)),
             'engraving_summary': engraving_summary, 'product_display_name': product_display_name,
             'product_description': product_description, 'product_photo_alt': product_photo_alt,
             'product_gallery_images': product_gallery_images,
@@ -323,6 +341,11 @@ def contact():
     return render_template('contact.html')
 
 
+@web_api.route('/return-policy')
+def return_policy():
+    return render_template('return_policy.html')
+
+
 # СПРАВКА
 @web_api.route('/help/<theme>')
 def help(theme):
@@ -354,15 +377,16 @@ def privacy():
 def register():
     form = RegisterForm()
     current_app.logger.debug("Открыта страница регистрации.")
-    return render_template('register.html', form=form, return_to=product_return_path(request.args.get('next', '')))
+    return render_template('register.html', form=form, return_to=login_return_path(request.args.get('next', '')))
 
 @web_api.route("/register/add_user", methods=['POST'])
 def reg_user():
+    limit_auth_attempts('registration')
     result = UserService.add_user()
     log_action('registration', outcome='success' if result['success'] else 'failure')
 
     if result["success"] == False:
-        return_to = product_return_path(request.form.get('next'))
+        return_to = login_return_path(request.form.get('next'))
         return render_template('register.html', form=RegisterForm(), return_to=return_to,
                                registration_error=result['message'],
                                consent_checked=request.form.get('privacy_consent') == CONSENT_VERSION,
@@ -370,12 +394,14 @@ def reg_user():
                                entered_email=request.form.get('email', '')), 400
 
     flash(result["message"])
-    return redirect(product_return_path(request.form.get('next')) or '/')
+    return redirect(login_return_path(request.form.get('next')) or '/')
 
 
 # ВХОД В АККАУНТ
-def product_return_path(value):
-    """Allow return only to a local catalogue product, never an arbitrary URL."""
+def login_return_path(value):
+    """Allow return to a catalogue product or the favorites tab."""
+    if value == '/profil?tab=favorites':
+        return value
     return value if isinstance(value, str) and re.fullmatch(r'/product/[a-z0-9-]+', value) else ''
 
 
@@ -383,18 +409,23 @@ def product_return_path(value):
 def login():
     form = LoginForm()
     current_app.logger.debug("Открыта страница входа.")
-    return_to = product_return_path(request.args.get('next', ''))
+    return_to = login_return_path(request.args.get('next', ''))
     return render_template('login.html', form=form, return_to=return_to)
 
 @web_api.route('/login/log_user', methods=['POST'])
 def log_user():
+    try:
+        account = valid_email(request.form.get('email'))
+    except ValueError:
+        account = None
+    limit_auth_attempts('login', account)
     admin_email = current_app.config.get("ADMIN_EMAIL")
     admin_password = current_app.config.get("ADMIN_PASSWORD")
     result = UserService.log_user(admin_email, admin_password)
     log_action('login', outcome='success' if result['success'] else 'failure', method='password')
     if result['success'] == False:
         flash(result["message"])
-        return_to = product_return_path(request.form.get('next'))
+        return_to = login_return_path(request.form.get('next'))
         return redirect(url_for('web.login', next=return_to)) if return_to else redirect('/login')
 
     if result['admin']:
@@ -402,7 +433,7 @@ def log_user():
         return redirect('/admin')
 
     flash(result["message"])
-    return_to = product_return_path(request.form.get('next'))
+    return_to = login_return_path(request.form.get('next'))
     if return_to:
         return redirect(return_to)
     return redirect('/')
@@ -413,7 +444,7 @@ def log_user():
 def google_login():
     from web.app.oauth import start_google_flow
     session.pop('google_signup_pending', None)
-    return_to = product_return_path(request.args.get('next', ''))
+    return_to = login_return_path(request.args.get('next', ''))
     try:
         return start_google_flow(return_to=return_to)
     except HTTPException:
@@ -442,7 +473,7 @@ def link_google(user):
 @web_api.route('/callback')
 def authorize():
     linking = bool(session.get('google_flow', {}).get('link_user_id'))
-    return_to = product_return_path(session.get('google_flow', {}).get('return_to'))
+    return_to = login_return_path(session.get('google_flow', {}).get('return_to'))
     result = UserService.log_user_from_google()
     if result.get('needs_consent'):
         session['google_signup_pending'] = {
@@ -465,7 +496,7 @@ def google_signup_consent():
     from web.app.oauth import start_google_flow
 
     pending = session.get('google_signup_pending')
-    return_to = product_return_path(pending.get('return_to')) if pending else ''
+    return_to = login_return_path(pending.get('return_to')) if pending else ''
     if current_user():
         session.pop('google_signup_pending', None)
         return redirect(return_to or '/')
@@ -494,12 +525,11 @@ def google_signup_consent():
 
 
 # ВЫХОД ИЗ АККАУНТА
-@web_api.route('/logout')
+@web_api.post('/logout')
 def logout():
     if session.get('user_id') is not None:
         log_action('logout')
-    session.pop('user_id', None)
-    session.pop('admin', None)
+    session.clear()
 
     flash("Вы успешно вышли из аккаунта!")
 
@@ -520,7 +550,7 @@ def add_imgs():
     result = ProductService.add_imgs_for_product(data_files, data_form)
     log_action('product.images_updated')
 
-    return jsonify(result)
+    return json_message(result)
 
 # СТРАНИЦА ПРОДУКТА
 @web_api.route('/product/<slug>')
@@ -543,9 +573,10 @@ def get_product():
 # ВСЕ СЕРВЕРНЫЕ МОМЕНТЫ
 @web_api.after_app_request
 def apply_security_headers(response):
-    if request.endpoint in {'web.authorize', 'web.google_signup_consent'}:
+    private_path = request.path.startswith(('/login', '/register', '/profil', '/basket', '/admin', '/callback', '/logout'))
+    if private_path:
         response.headers['Cache-Control'] = 'no-store'
-    if request.endpoint == 'web.privacy' or request.path.startswith(('/login', '/register', '/profil', '/basket', '/admin', '/callback', '/logout')) or (request.endpoint == 'web.help' and request.view_args.get('theme') != 'primary'):
+    if request.endpoint == 'web.privacy' or private_path or (request.endpoint == 'web.help' and request.view_args.get('theme') != 'primary'):
         response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     if request.is_secure:
@@ -568,7 +599,7 @@ def sitemap():
     ET.register_namespace('', namespace)
     root = ET.Element(f'{{{namespace}}}urlset')
     paths = [url_for('web.index'), url_for('web.shop'), url_for('web.thread_bracelets'), url_for('web.contact'),
-             url_for('web.individual_order'), url_for('web.help', theme='primary')]
+             url_for('web.return_policy'), url_for('web.individual_order'), url_for('web.help', theme='primary')]
     products = Product.query.filter_by(active=True).order_by(Product.slug).all()
     categories = sorted({p.category for p in products
                          if p.category and p.category != 'Кулон' and '/' not in p.category})

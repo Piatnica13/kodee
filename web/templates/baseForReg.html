@@ -1,3 +1,12 @@
-{% extends "baseAll.html" %} {% block titlee %} {% block title %}{% endblock %}
-{% block style %} {% endblock %} {% endblock %} {% block bodyy %} {% block body
-%}{% endblock %} {% block script %} {% endblock %} {% endblock %}
+{% extends "baseAll.html" %}
+{% block titlee %}
+{% block title %}{% endblock %}
+{% block style %}{% endblock %}
+<link rel="stylesheet" href="/static/css/auth-layout.css">
+<noscript><style>#Contener { opacity: 1; }</style></noscript>
+{% endblock %}
+{% block bodyy %}
+<div class="standalone-preferences">{% include "_site_preferences.html" %}</div>
+{% block body %}{% endblock %}
+{% block script %}{% endblock %}
+{% endblock %}

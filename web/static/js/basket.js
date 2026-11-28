@@ -202,7 +202,7 @@ function rightProduct() {
             sum += Number(product.price) || 0;
         }
     });
-    basketPay.innerHTML = `<h3 style = "font-size: 1.5rem">К оплате — ${sum}&#8376;</h3>`;
+    basketPay.innerHTML = `<h3 style = "font-size: 1.5rem">${escapeHTML(siteText('К оплате'))} — ${sum}&#8376;</h3>`;
     document.querySelector('#basketWhatsAppBth').disabled = num === 1;
 }
 
@@ -213,15 +213,15 @@ function messageBthFunc() {
     const selected = Array.from(checkboxs).filter(box => box.checked)
         .map(box => ({id: box.dataset.id, product: allProducts.find(item => item.id == box.dataset.id)}))
         .filter(item => item.product && document.getElementById(`card-${item.id}`));
-    if (!selected.length) { showToast('Выберите товары для заказа'); return; }
+    if (!selected.length) { showToast(siteText('Выберите товары для заказа')); return; }
     const addressValue = document.querySelector('#basketAddress').value;
     if (!addressValue) {
         formAddress.style.display = 'block';
-        setTimeout(() => { formAddress.style.opacity = '1'; showToast('Адрес не указан'); }, 1);
+        setTimeout(() => { formAddress.style.opacity = '1'; showToast(siteText('Адрес не указан')); }, 1);
         return;
     }
     const customer = document.querySelector('#basketNamehidden').value;
-    const lines = [`Здравствуйте! Меня зовут ${customer}. Хочу оформить заказ.`];
+    const lines = [siteText('Здравствуйте! Меня зовут {customer}. Хочу оформить заказ.', {customer})];
     selected.forEach(({id, product}, index) => {
         const card = document.getElementById(`card-${id}`);
         lines.push(`${index + 1}) ${card.querySelector('.productName').textContent.trim()}`,
@@ -229,7 +229,7 @@ function messageBthFunc() {
             card.querySelector('.basketSize').innerText,
             card.querySelector('.basketmaterial').innerText);
     });
-    lines.push(`Удобна доставка на адрес ${addressValue}`);
+    lines.push(siteText('Удобна доставка на адрес {address}', {address: addressValue}));
     window.open(`https://wa.me/77003360024?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
 }
 

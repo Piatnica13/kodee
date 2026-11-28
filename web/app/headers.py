@@ -36,8 +36,8 @@ def init_headers(app):
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response.headers['Content-Security-Policy'] = (
             "default-src 'self'; "
-            f"script-src 'self' 'nonce-{g.csp_nonce}' https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.googletagmanager.com https://mc.yandex.ru https://mc.yandex.com; "
-            "style-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+            f"script-src 'self' 'nonce-{g.csp_nonce}' https://www.googletagmanager.com https://mc.yandex.ru https://mc.yandex.com; "
+            "style-src 'self' 'unsafe-inline' https://unpkg.com; "
             "img-src 'self' data: https:; font-src 'self' data:; "
             "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com https://mc.yandex.ru https://mc.yandex.com; "
             "frame-src https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; frame-ancestors 'none'"

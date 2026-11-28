@@ -10,7 +10,19 @@ const resultStatus = document.querySelector('#catalog-result');
 const priceBands = ['10000₸ - 40000₸', '40000₸ - 64000₸', 'Больше 64000₸'];
 let showAll = false;
 let appliedFilters = {};
-let previousOverflow = '';
+const filterViewport = window.visualViewport;
+const filterRoot = document.documentElement;
+
+function syncFilterViewport() {
+  if (!filterRoot.classList.contains('catalog-filters-open')) return;
+  const viewport = filterViewport?.scale === 1 ? filterViewport : null;
+  filterRoot.style.setProperty('--filter-viewport-height', (viewport?.height ?? innerHeight) + 'px');
+  filterRoot.style.setProperty('--filter-viewport-top', (viewport?.offsetTop ?? 0) + 'px');
+}
+
+filterViewport?.addEventListener('resize', syncFilterViewport);
+filterViewport?.addEventListener('scroll', syncFilterViewport, {passive: true});
+window.addEventListener('resize', syncFilterViewport);
 
 function selectedFilters() {
   const filters = {};
@@ -38,12 +50,14 @@ function renderCatalogue() {
   });
   moreContainer.hidden = showAll || filtered.length <= 12;
   more.hidden = moreContainer.hidden;
-  resultStatus.textContent = filtered.length ? `Показано ${visible.size} из ${filtered.length}` :
-    'По этим фильтрам изделий нет. Измените выбор или сбросьте фильтры.';
+  resultStatus.textContent = filtered.length ? siteText('Показано {visible} из {total}', {visible: visible.size, total: filtered.length}) :
+    siteText('По этим фильтрам изделий нет. Измените выбор или сбросьте фильтры.');
   window.AOS?.refreshHard();
 }
 
 function setPanel(open) {
+  filterRoot.classList.toggle('catalog-filters-open', open);
+  if (open) syncFilterViewport();
   filterPanel.inert = !open;
   filterPanel.setAttribute('aria-hidden', String(!open));
   filterTrigger.setAttribute('aria-expanded', String(open));
@@ -55,18 +69,15 @@ function setPanel(open) {
       input.checked = (appliedFilters[input.dataset.category] || []).includes(input.dataset.value);
     });
     updateCount();
-    previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    filterClose.focus();
+    filterClose.focus({preventScroll: true});
   } else {
-    document.body.style.overflow = previousOverflow;
-    filterTrigger.focus();
+    filterTrigger.focus({preventScroll: true});
   }
 }
 
 function updateCount() {
   const filters = selectedFilters();
-  document.querySelector('#filter-count').textContent = `Найдено изделий: ${cards.filter(card => matches(card, filters)).length}`;
+  document.querySelector('#filter-count').textContent = siteText('Найдено изделий: {count}', {count: cards.filter(card => matches(card, filters)).length});
 }
 
 const sections = [
@@ -81,7 +92,7 @@ sections.forEach(([name, values], groupIndex) => {
   toggle.type = 'button';
   toggle.id = `ShopDivId${name}`;
   toggle.className = 'ShopFiltersTitle';
-  toggle.textContent = name;
+  toggle.textContent = siteText(name);
   toggle.setAttribute('aria-expanded', 'false');
   const list = document.createElement('ul');
   list.id = `ShopPodId${name}`;
@@ -108,7 +119,7 @@ sections.forEach(([name, values], groupIndex) => {
     const label = document.createElement('label');
     label.htmlFor = input.id;
     label.className = 'ShopFiltersItems';
-    label.textContent = value;
+    label.textContent = siteText(value);
     row.append(box, label);
     list.append(row);
   });

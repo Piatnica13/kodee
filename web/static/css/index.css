@@ -13,17 +13,35 @@ html, body{
     justify-content: center;
     transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
 }
-#Con1Img{
+.hero-viewport {
     width: 50%;
     max-width: 1000px;
-    display: flex;
-    flex-direction: row;
-    z-index: -1;
+    min-width: 0;
+    flex: none;
+    aspect-ratio: 1;
+    align-self: center;
+    overflow: hidden;
 }
-.Con1imgs{
-    width: 1000px;
+#Con1Img {
+    width: 100%;
     height: 100%;
-    max-width: 100%;
+    display: flex;
+}
+.Con1imgs {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #Con1Img.is-ready { animation: hero-slides 20s ease-in-out infinite; }
+}
+@keyframes hero-slides {
+    0%, 25% { transform: translateX(0); }
+    27%, 50% { transform: translateX(-100%); }
+    52%, 75% { transform: translateX(-200%); }
+    77%, 100% { transform: translateX(-300%); }
 }
 #Con1Text{
     z-index: 1;
@@ -39,12 +57,12 @@ html, body{
 }
 #text1{
     font-size: 35px;
-    font-family: "Felidae-Regular", sans-serif !important;
+    font-family: var(--kazakh-font, "Felidae-Regular", sans-serif) !important;
 }
 #text2{
     margin-bottom: 25px;
     font-size: 25px;
-    font-family: "Felidae-Regular", sans-serif !important;
+    font-family: var(--kazakh-font, "Felidae-Regular", sans-serif) !important;
 }
 /*2 Contener*/
 #Contener2 {
@@ -209,6 +227,18 @@ html, body{
     background-repeat: no-repeat;
     background-attachment: fixed;
 }
+@media (max-width: 767px), (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce) {
+    #Contener4::before {
+        background-attachment: scroll;
+    }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference),
+       (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    #Contener4::before {
+        inset: -64px 0;
+        transform: translateY(calc(64px * var(--characteristics-progress, 0)));
+    }
+}
 #Con4Part1{
     gap: 50px;
     display: flex;
@@ -362,18 +392,33 @@ html, body{
     height: auto;
     gap: 10px;
     padding: 25px 0 0 0;
-    overflow: hidden;
+    overflow-x: auto;
     position: relative;
     background-color: var(--main-bg);
     transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
 }
 
-#con6wrapper{
-    display: flex;
-    animation: contener6 60s linear infinite;
+.Contener6.is-ready {
+    overflow: hidden;
 }
-.Contener6:active{
-    #con6wrapper{
+#con6wrapper, .review-group {
+    display: flex;
+    flex: none;
+}
+.review-group.review-repeat {
+    display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .Contener6.is-ready .review-repeat {
+        display: flex;
+    }
+    .Contener6.is-ready #con6wrapper {
+        animation: contener6 60s linear infinite paused;
+    }
+    .Contener6.is-ready #con6wrapper.is-playing {
+        animation-play-state: running;
+    }
+    .Contener6.is-ready:active #con6wrapper.is-playing {
         animation-play-state: paused;
     }
 }
@@ -382,11 +427,11 @@ html, body{
     display: flex;
     flex-direction: column;
     justify-content: start;
-    width: 80%;
-    max-width: 400px;
-    height: 100%;
-    flex-shrink: 0;
+    width: min(400px, calc(100vw - 40px));
     padding: 0px 20px;
+}
+.review-stars {
+    color: yellow;
 }
 .con6head{
     display: flex;
@@ -409,7 +454,7 @@ html, body{
     display: flex;
     justify-content: start;
     align-items: start;
-    width: 400px;
+    width: 100%;
 }
 @keyframes contener6 {
     0% {
@@ -478,6 +523,7 @@ html, body{
 
 /* Contener8 */
 #Contener8{
+    box-sizing: border-box;
     width: 100%;
     padding: 25px;
     display: flex;
@@ -558,12 +604,19 @@ html, body{
     #Contener1{
         flex-direction: column;
     }
-    #Con1Img{
+    .hero-viewport {
         width: 100%;
+        height: clamp(245px, 78vw, 460px);
+        aspect-ratio: auto;
     }
-    #Con1Text{
+    #Con1Text {
+        box-sizing: border-box;
         width: 100%;
+        padding: 16px 20px 20px;
     }
+    #text1 { margin: 0 0 8px; font-size: clamp(1.25rem, 4.8vw, 1.6rem); line-height: 1.25; }
+    #text2 { margin: 0; font-size: 1rem; }
+
     #Contener3{
         padding: 25px 0 25px 0;
     }
@@ -630,12 +683,7 @@ html, body{
         gap: 0px;
     }
     .con6Divs{
-    width: 100%;
-    max-width: 300px;
-    padding: 0px 20px;
-    }
-    .con6main{
-    width: 300px;
+        width: min(300px, calc(100vw - 40px));
     }
     .con8text{
     margin: 50px 25px;
@@ -654,16 +702,16 @@ html, body{
     }
 }
 @media screen and (max-width: 450px) {
-    #text1{
-        padding: 10px;
-    }
     .con5Imgs{
         max-width: 100%;
     }
 }
 @media screen and (max-width: 500px) {
-    .con8text{
-    margin: 0px;
+    .con8text {
+        inset-inline: 0;
+        top: 12px;
+        margin: 0 16px;
+        line-height: 1.25;
     }
     #Contener3{
         display: grid;

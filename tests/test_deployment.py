@@ -9,7 +9,9 @@ from dotenv import dotenv_values
 from __init__ import create_app
 import test_system as fixtures
 from web.app.images import publish_images
+from web.app.log import RedactingFormatter
 from scripts.configure_ngrok import configure
+import logging
 
 
 class DeploymentTests(unittest.TestCase):
@@ -17,6 +19,49 @@ class DeploymentTests(unittest.TestCase):
     tearDownClass=classmethod(fixtures.SystemTests.tearDownClass.__func__)
     setUp=fixtures.SystemTests.setUp
     tearDown=fixtures.SystemTests.tearDown
+
+    def test_production_startup_rejects_insecure_configuration(self):
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaisesRegex(ValueError, 'SESSION_COOKIE_SECURE'):
+                create_app({
+                    'KODEE_PRODUCTION': True, 'APP_BASE_URL': 'https://example.com',
+                    'SESSION_COOKIE_SECURE': False, 'SECRET_KEY': 'short',
+                    'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:',
+                })
+
+    def test_deployment_preflight_checks_schema_and_writable_images(self):
+        from db.models import AuthAttempt, db
+
+        with tempfile.TemporaryDirectory() as folder, patch.dict(self.app.config, {
+            'APP_BASE_URL': 'https://example.com', 'SESSION_COOKIE_SECURE': True,
+            'SECRET_KEY': 'local-preflight-test-key-not-for-production',
+            'SQLALCHEMY_DATABASE_URI': 'postgresql://localhost/kodee_test',
+            'PRODUCT_IMAGES_DIR': str(Path(folder) / 'images'),
+        }):
+            runner = self.app.test_cli_runner()
+            AuthAttempt.__table__.drop(db.engine)
+            result = runner.invoke(args=['check-deploy'])
+            self.assertEqual(result.exit_code, 1)
+            self.assertIn('auth_attempts', result.output)
+            self.assertEqual(runner.invoke(args=['upgrade-db']).exit_code, 0)
+            result = runner.invoke(args=['check-deploy'])
+            self.assertEqual(result.exit_code, 0, result.output)
+            self.assertEqual(list((Path(folder) / 'images').iterdir()), [])
+
+    def test_log_formatter_redacts_secrets_in_tracebacks(self):
+        import sys
+        from urllib.parse import quote
+
+        token = '123456:sample-test-token'
+        formatter = RedactingFormatter('%(message)s', {'BOT_TOKEN': token})
+        try:
+            raise RuntimeError('https://api.telegram.org/bot' + quote(token, safe=''))
+        except RuntimeError:
+            record = logging.LogRecord('test', logging.ERROR, __file__, 1, 'token=%s', (token,), sys.exc_info())
+        output = formatter.format(record)
+        self.assertNotIn(token, output)
+        self.assertNotIn(quote(token, safe=''), output)
+        self.assertEqual(output.count('[redacted]'), 2)
 
     def test_tunnel_helper_preserves_ids_and_token(self):
         with tempfile.TemporaryDirectory() as folder:

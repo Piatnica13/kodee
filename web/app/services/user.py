@@ -120,8 +120,11 @@ class UserService:
         user = User.query.filter(func.lower(User.email) == email).first()
         if not user:
             return failure
-        admin = bool(admin_email and admin_password and email == admin_email.strip().lower() and password == admin_password)
-        if not admin and (not user.password or not check_password_hash(user.password, password)):
+        admin = bool(admin_email and email == admin_email.strip().lower())
+        if admin:
+            if not admin_password or not hmac.compare_digest(password.encode(), admin_password.encode()):
+                return failure
+        elif not user.password or not check_password_hash(user.password, password):
             return failure
         establish_session(user, admin)
         return {'success': True, 'admin': admin, 'message': 'Вы вошли в систему!'}

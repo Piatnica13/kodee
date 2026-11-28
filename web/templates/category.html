@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% block title %}<title>{{ category_content.get('title', category_content.get('heading', category_label(category)) ~ ' — KoDee Desire') }}</title>{% endblock %}
+{% block title %}<title>{{ t(category_content.get('title', category_content.get('heading', category_label(category)) ~ ' — KoDee Desire')) }}</title>{% endblock %}
 {% block style %}<link rel="stylesheet" href="/static/css/shop.css" />{% endblock %}
 {% block body %}
 <div class="div100px"></div>
 <section id="ShopBody"><div id="PodShopBody">
-  <header class="category-heading"><h1>{{ category_content.get('heading', category_label(category)) }}</h1><p>{{ category_content.get('intro', '') }}</p>
+  <header class="category-heading"><h1>{{ t(category_content.get('heading', category_label(category))) }}</h1><p>{{ t(category_content.get('intro', '')) }}</p>
     {% if category == 'Кулон' and featured is defined %}
-    <p class="category-symbols">{% if featured.get('samolet') %}В дорогу — <a href="{{ url_for('web.product', slug='samolet') }}">Самолёт</a>, о местах, где ещё предстоит побывать. {% endif %}{% if featured.get('klever') %}На удачу — <a href="{{ url_for('web.product', slug='klever') }}">Клевер</a>, четыре лепестка для четырёх добрых смыслов. {% endif %}{% if featured.get('derevo') %}О близких — <a href="{{ url_for('web.product', slug='derevo') }}">Дерево</a>, символ связи поколений. {% endif %}{% if featured.get('korona') %}В честь своего пути — <a href="{{ url_for('web.product', slug='korona') }}">Корона</a>, маленький знак собственного достоинства.{% endif %}</p>
-    <p class="category-note">На странице кулона можно указать цвет нити и размер.</p>
+    <p class="category-symbols">{% if featured.get('samolet') %}{{ t("В дорогу —") }} <a href="{{ url_for('web.product', slug='samolet') }}"><span lang="ru">Самолёт</span></a>{{ t(", о местах, где ещё предстоит побывать.") }} {% endif %}{% if featured.get('klever') %}{{ t("На удачу —") }} <a href="{{ url_for('web.product', slug='klever') }}"><span lang="ru">Клевер</span></a>{{ t(", четыре лепестка для четырёх добрых смыслов.") }} {% endif %}{% if featured.get('derevo') %}{{ t("О близких —") }} <a href="{{ url_for('web.product', slug='derevo') }}"><span lang="ru">Дерево</span></a>{{ t(", символ связи поколений.") }} {% endif %}{% if featured.get('korona') %}{{ t("В честь своего пути —") }} <a href="{{ url_for('web.product', slug='korona') }}"><span lang="ru">Корона</span></a>{{ t(", маленький знак собственного достоинства.") }}{% endif %}</p>
+    <p class="category-note">{{ t("На странице кулона можно указать цвет нити и размер.") }}</p>
     {% elif category == 'Монеточка' %}
-    <p><a href="{{ url_for('web.individual_order') }}#examples">Примеры гравировки и индивидуальный заказ</a></p>
+    <p><a href="{{ url_for('web.individual_order') }}#examples">{{ t("Примеры гравировки и индивидуальный заказ") }}</a></p>
     {% elif category == 'Бегунок' %}
-    <p class="category-note">Вес и цена каждой модели указаны рядом с фотографией.</p>
+    <p class="category-note">{{ t("Вес и цена каждой модели указаны рядом с фотографией.") }}</p>
     {% endif %}
   </header>
   {% include '_catalog_nav.html' %}

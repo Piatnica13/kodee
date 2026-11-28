@@ -6,32 +6,47 @@
     let counterStarted = false;
     const counter = Number(panel.dataset.metrika);
 
-    // On phones, dock only where the banner leaves page controls accessible.
-    // Otherwise its normal place is after the footer.
-    const phone = window.matchMedia('(max-width: 767px)');
+    const viewport = window.visualViewport;
+    let frame = 0;
+    let visibleBottom;
     function placePanel() {
-        if (!phone.matches || panel.hidden) return;
-        const top = window.innerHeight - panel.offsetHeight;
-        const controls = document.querySelectorAll('a[href], button, input, select, textarea');
-        const overlaps = Array.from(controls).some(control => {
-            if (panel.contains(control)) return false;
-            const rect = control.getBoundingClientRect();
-            return rect.width && rect.height && rect.bottom > top && rect.top < innerHeight &&
-                rect.right > 0 && rect.left < innerWidth;
-        });
-        panel.classList.toggle('cookie-in-flow', overlaps);
+        if (panel.hidden) return;
+        const bottom = viewport && viewport.scale === 1
+            ? Math.floor(viewport.offsetTop + viewport.height)
+            : null;
+        if (visibleBottom === bottom) return;
+        visibleBottom = bottom;
+        panel.classList.toggle('is-viewport-positioned', bottom !== null);
+        if (bottom !== null) panel.style.setProperty('--cookie-viewport-bottom', bottom + 'px');
     }
-    let frame;
+
     function schedulePlacement() {
         if (panel.hidden || frame) return;
         frame = requestAnimationFrame(() => {
-            frame = null;
+            frame = 0;
             placePanel();
         });
     }
-    window.addEventListener('scroll', schedulePlacement, {passive: true});
-    window.addEventListener('resize', schedulePlacement);
-    new ResizeObserver(schedulePlacement).observe(panel);
+
+    function reserveSpace() {
+        const height = panel.hidden ? 0 : panel.offsetHeight;
+        document.documentElement.style.setProperty('--cookie-panel-height', height + 'px');
+    }
+
+    function showPanel(visible) {
+        panel.hidden = !visible;
+        document.body.classList.toggle('cookie-panel-visible', visible);
+        placePanel();
+        reserveSpace();
+    }
+
+    viewport?.addEventListener('scroll', schedulePlacement, { passive: true });
+    viewport?.addEventListener('resize', schedulePlacement);
+    window.addEventListener('resize', () => {
+        schedulePlacement();
+        if (!panel.hidden && !('ResizeObserver' in window)) reserveSpace();
+    });
+    if ('ResizeObserver' in window) new ResizeObserver(reserveSpace).observe(panel);
 
     function readChoice() {
         try { return localStorage.getItem(storageKey); }
@@ -68,8 +83,7 @@
 
     function apply(next) {
         choice = next;
-        panel.hidden = next === 'necessary' || next === 'analytics';
-        placePanel();
+        showPanel(next !== 'necessary' && next !== 'analytics');
         if (next === 'analytics') {
             startAnalytics();
         } else if (counterStarted) {
@@ -84,9 +98,8 @@
         button.hidden = false;
         button.addEventListener('click', event => {
             event.preventDefault();
-            panel.hidden = false;
-            placePanel();
-            panel.querySelector('button').focus();
+            showPanel(true);
+            panel.querySelector('button').focus({ preventScroll: true });
         });
     });
     panel.querySelectorAll('[data-cookie-choice]').forEach(button => {
@@ -100,6 +113,8 @@
     window.addEventListener('storage', event => {
         if (event.key === storageKey || event.key === null) apply(readChoice());
     });
-    window.addEventListener('pageshow', () => apply(readChoice()));
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) apply(readChoice());
+    });
     apply(readChoice());
 })();

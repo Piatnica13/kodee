@@ -1,33 +1,26 @@
 (() => {
-    let con1div = document.querySelector("#Con1Img");
-    let con1imgs = document.querySelectorAll(".Con1imgs");
-    let con1chet = 0
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hero = document.querySelector('#Con1Img');
+    const startHero = () => hero.classList.add('is-ready');
+    if (document.readyState === 'complete') startHero();
+    else window.addEventListener('load', startHero, {once: true});
 
-    function Con1(){
-        const count = con1imgs.length;
-        const widthcon1div = con1div.offsetWidth;
-
-        if (con1chet == count - 1){
-            con1div.style.transition= "transform 0s ease-in-out";
-            con1div.style.transform = `translateX(0)`;
-            con1chet = 0;
-            setTimeout(() => {
-                con1div.style.transition= "transform 0.4s ease-in-out";
-                con1div.style.transform = `translateX(-${widthcon1div}px)`;
-            }, 1);
-            setTimeout(() => {
-                con1chet++;
-            }, 1);
-        }
-        else{
-            con1div.style.transition= "transform 0.4s ease-in-out";
-            con1chet++;
-        }
-        con1div.style.transform = `translateX(-${widthcon1div * con1chet}px)`;
+    const characteristics = document.querySelector('#Contener4');
+    const scrollingBackground = window.matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)');
+    let backgroundFrame;
+    function scheduleBackground() {
+        if (backgroundFrame || reducedMotion.matches || !scrollingBackground.matches) return;
+        backgroundFrame = requestAnimationFrame(() => {
+            backgroundFrame = undefined;
+            const {top, height} = characteristics.getBoundingClientRect();
+            if (top >= innerHeight || top + height <= 0) return;
+            const progress = 2 * (top + height / 2 - innerHeight / 2) / (innerHeight + height);
+            characteristics.style.setProperty('--characteristics-progress', progress.toFixed(3));
+        });
     }
-    setInterval(() => {
-        Con1();
-    }, 5000);
+    window.addEventListener('scroll', scheduleBackground, {passive: true});
+    window.addEventListener('resize', scheduleBackground);
+    scheduleBackground();
 
     let back = document.querySelector("#con4galochkaBack"); 
     let lets = document.querySelector("#con4galochkaLet");
@@ -56,11 +49,11 @@
     })
 
     let masFromCon4 = [
-        {title: "Комфорт", info: "Лёгкий и удобный, он не ощущается на запястье"},
-        {title: "Долговеч&shy;ность", info: "Мы используем качественные материалы"},
-        {title: "Минимализм", info: "Лаконичный дизайн, который подходит к любому образу"},
-        {title: "Символика", info: "Браслет — это больше, чем украшение"},
-        {title: "Надежность", info: "Каждый браслет создан с заботой"},
+        {title: siteText("Комфорт"), info: siteText("Лёгкий и удобный, он не ощущается на запястье")},
+        {title: siteText("Долговеч&shy;ность"), info: siteText("Мы используем качественные материалы")},
+        {title: siteText("Минимализм"), info: siteText("Лаконичный дизайн, который подходит к любому образу")},
+        {title: siteText("Символика"), info: siteText("Браслет — это больше, чем украшение")},
+        {title: siteText("Надежность"), info: siteText("Каждый браслет создан с заботой")},
     ];
 
     function con4func(mas){
@@ -80,10 +73,10 @@
     })
 
     let masFromCon5 = [
-        {title: "Кулоны", a_filter: "/braslety-na-niti", a_img: "/static/image/con5/img4.webp"},
-        {title: "Монетки", a_filter: "/category/Монеточка", a_img: "/static/image/con5/img3.webp"},
-        {title: "Бегунки", a_filter: "/category/Бегунок", a_img: "/static/image/con5/img1.webp"},
-        {title: "Колье", a_filter: "/shop?filter=Колье", a_img: "/static/image/con5/img2.webp"}
+        {title: siteText("Кулоны"), a_filter: "/braslety-na-niti", a_img: "/static/image/con5/img4.webp"},
+        {title: siteText("Монетки"), a_filter: "/category/Монеточка", a_img: "/static/image/con5/img3.webp"},
+        {title: siteText("Бегунки"), a_filter: "/category/Бегунок", a_img: "/static/image/con5/img1.webp"},
+        {title: siteText("Колье"), a_filter: "/shop?filter=Колье", a_img: "/static/image/con5/img2.webp"}
         // {title: "Спортивных", a_filter: "/shop?filter=Спорт,Сила и успех,Минимализм и красота", a_img: "/static/image/productImgs/raketka/img2.webp"},
         // {title: "Пушистых", a_filter: "/shop?filter=Любовь к животным,Природа,Мир и свобода", a_img: "/static/image/productImgs/lapka/img1.webp"}
     ]
@@ -104,45 +97,33 @@
         con5func(e);
     })
 
-    let con6 = document.querySelector("#con6wrapper");
+    const reviewTrack = document.querySelector("#con6wrapper");
+    const reviews = reviewTrack.parentElement;
+    if ("IntersectionObserver" in window) {
+        let inView = false;
+        function updateReviews() {
+            const canAnimate = !reducedMotion.matches;
+            reviews.classList.toggle("is-ready", canAnimate);
+            reviewTrack.classList.toggle("is-playing", canAnimate && inView && !document.hidden);
+        }
 
-    let masFromCon6 = [
-        { name: "Оксана", text: "Супер браслетик внутри ещё пакетик со сменными верёвочками, а как шикарно оформлен на подарок если вообще шикарно."},
-        { name: "Эльнура", text: "Заказываю не первый раз и знаю что не последний, доверяю полностью. Красота." },
-        { name: "Елена", text: "Очень красиво и утонченно! Спасибо за такие качественные изделия, не первый раз беру - все на высшем уровне." },
-        { name: "Мария", text: "Пришло на день раньше, очень красиво упаковано, сам браслет уникальный, спасибо!" },
-        { name: "Екатерина", text: "Прекрасное изделие и упаковка и вообще сплошной кайф) И себе и на подарок, очень рекомендую!" },
-        { name: "Инна", text: "Все понравилось - как упаковано, как преподнесено, описание. Если честно, понравилось описание - и решила именно солнце взять родному человеку. Очень разумный посыл." },
-        { name: "Алёна", text: "Брала для себя, но и в подарок отличный вариант. Красиво упаковано в конверт, добавлена открытка. Само изделие как на фото. Также дополнительно были положены ниточки для браслета белого и красного цвета." },
-        { name: "Александр", text: "Брал на подарок жене, очень понравилось." },
-        { name: "Наталия", text: "Большое спасибо! Товар доставлен в срок. Очень красиво упаковано, все продуманно творчески. Приятный подарок, очень красиво."},
-        { name: "Ольга", text: "Браслет просто волшебный, это то о чём я мечтала. Спасибо! Рекомендую, всё быстро и с особым вниманием к клиенту."}
-    ];
-
-    function con6func(mas){
-        con6.innerHTML += `
-        <div class="con6Divs">
-            <div class="con6head">
-                <p class="con6name">${mas.name}</p>
-                <ins style="color: yellow">★★★★★</ins>
-            </div>
-            <div class="con6main">
-                <p class="con6text">${mas.text}</p>
-            </div>
-        </div>
-        `
+        const group = reviewTrack.firstElementChild;
+        for (let copy = 0; copy < 2; copy++) {
+            const repeat = group.cloneNode(true);
+            repeat.classList.add("review-repeat");
+            repeat.setAttribute("aria-hidden", "true");
+            reviewTrack.append(repeat);
+        }
+        const observer = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            updateReviews();
+        });
+        observer.observe(reviews);
+        document.addEventListener("visibilitychange", updateReviews);
+        if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", updateReviews);
+        else reducedMotion.addListener(updateReviews);
+        window.addEventListener("pageshow", updateReviews);
     }
-
-    masFromCon6.forEach((e)=>{
-        con6func(e);
-    })
-    masFromCon6.forEach((e)=>{
-        con6func(e);
-    })
-
-    masFromCon6.forEach((e)=>{
-        con6func(e);
-    })
 
     // Контейнер 3, логика кнопки ещё
     function con3(){

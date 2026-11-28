@@ -1,14 +1,5 @@
-let px100Height = document.querySelector("#menuHeightPh");
-let line1 = document.querySelector(".line1");
-let line2 = document.querySelector(".line2");
-let line3 = document.querySelector(".line3");
-
 let checkboxMain = document.querySelector("#checkboxMain");
-let body = document.querySelector('#Body');
-let MainMenu = document.querySelector('#contenerMenu');
 let divSrtelkaMenu = document.querySelector("#strelkaMenuOp");
-let PodTextPh = document.querySelector('.PodTextPh')
-let chetPodMenu = false;
 let PodMenuPh = document.querySelector('#PodMenuPh')
 let PodMenu = document.querySelector("#PodMenu");
 let chet = true;
@@ -29,106 +20,74 @@ checkboxSubmenu1.addEventListener('click', () =>{
         chet = true;
     }
 });
-PodMenuPh.classList.toggle('open');
 
-let Favorite = document.querySelector("#izbranoe").addEventListener("click",() => {
-    sessionStorage.setItem("needFavoriteCheck", "true");
-    inShowPage()
-    
-    setTimeout(() => {
-        MainContener.style.transition = `opacity 0.3s linear`;
-        window.location.href = "/profil";
-    }, 600);
-})
+const mobileMenu = window.matchMedia("(max-width: 767px)");
+const desktopPreferences = document.querySelector('#rihgt > .site-preferences');
+const desktopPreferencesAnchor = desktopPreferences.nextElementSibling;
+const mobilePreferences = PodMenuPh.querySelector('.mobile-menu-preferences');
+const menuViewport = window.visualViewport;
+const menuHeader = document.querySelector("#MenuFixed");
+const mobileSearch = document.querySelector("#menuPlaseForPoiskk");
+const searchToggle = document.querySelector("#poisk");
+let menuMode = null;
+let menuFrame = 0;
 
-checkboxMain.addEventListener('click', checkboxmainn) 
-function checkboxmainn(){
-    if(chetPodMenu == false){
-        chetPodMenu = true;
-        if (window.innerWidth <= 767){
-            body.style.opacity =  "0";
-            interval5 = setTimeout(()=>{
-                PodMenuPh.classList.toggle('open');
-                PodMenuPh.style.opacity = "1";
-            }, 200)
-            PodMenuPh.style.pointerEvents = "auto";
-        }
-        else{
-            PodMenu.style.height = `360px`; 
-        }
-        line1.style.transform = "rotate(45deg)";
-        line2.style.transform = "scaleY(0)";
-        line3.style.transform = "rotate(-45deg)";
-        switchTheme.style.display = "flex";
-    }
-    else{
-        
-        chetPodMenu = false;
-        PodMenu.style.height = `0px`;
-        if (window.innerWidth <= 767){
-            body.style.opacity =  "1";
-            PodMenuPh.classList.toggle('open');
-            PodMenuPh.style.opacity = "0";
-        }
-        else{
-            PodMenu.style.height = `0px`; 
-            PodMenuPh.style.opacity = "0";
-            body.style.opacity =  "1";
-        }
-        line1.style.transform = "rotate(0deg)";
-        line2.style.transform = "scaleY(1)";
-        line3.style.transform = "rotate(0deg)";
-        PodMenuPh.style.pointerEvents = "none";
-        switchTheme.style.display = "none";
-
-        checkboxMain.checked = false;
-    }
+function updateMenuViewport() {
+    if (!mobileMenu.matches || !menuMode || menuFrame) return;
+    menuFrame = requestAnimationFrame(() => {
+        menuFrame = 0;
+        if (!mobileMenu.matches || !menuMode) return;
+        const viewport = menuViewport?.scale === 1 ? menuViewport : null;
+        menuHeader.style.setProperty("--menu-viewport-height", (viewport?.height ?? innerHeight) + "px");
+        menuHeader.style.setProperty("--menu-viewport-top", (viewport?.offsetTop ?? 0) + "px");
+    });
 }
 
+function setMenu(mode) {
+    const navigationOpen = mobileMenu.matches && mode === "navigation";
+    const searchOpen = mobileMenu.matches && mode === "search";
+    const desktopOpen = !mobileMenu.matches && Boolean(mode);
+    if (!searchOpen && mobileSearch.contains(document.activeElement)) document.activeElement.blur();
+    if (!desktopOpen && PodMenu.contains(document.activeElement)) document.activeElement.blur();
 
-let DivPoisk = document.querySelector("#menuPlaseForPoisk");
-let DivResult = document.querySelector("#menuPlaseForResult");
-
-let DivPoiskk = document.querySelector("#menuPlaseForPoiskk");
-let DivResultt = document.querySelector("#menuPlaseForResultt");
-function checkWidth() {
-    if(checkboxMain.checked == true && window.innerWidth < 767){
-        checkboxMain.cheked = false;
-        checkboxmainn()
-        chetPodMenu = false;
-    }
-
-    let docHeight = window.innerHeight;
-    if(docHeight >= 800){
-        px100Height.style.height = '50px';
-    }
-    else if(docHeight > 500 && docHeight < 800){
-        px100Height.style.height = '100px';
-    }
-    else if (docHeight <=500){
-        px100Height.style.height = '125px';
-    }
-    if(chetPodMenu == true){
-        checkboxmainn()
-    }
-    WidthPoisk();
+    menuMode = mode;
+    checkboxMain.checked = navigationOpen || desktopOpen;
+    checkboxMain.setAttribute("aria-expanded", String(checkboxMain.checked));
+    searchToggle.setAttribute("aria-expanded", String(searchOpen || desktopOpen));
+    menuHeader.classList.toggle("mobile-search-open", searchOpen);
+    menuHeader.classList.toggle("mobile-navigation-open", navigationOpen);
+    document.documentElement.classList.toggle("mobile-overlay-open", navigationOpen || searchOpen);
+    PodMenuPh.inert = !navigationOpen;
+    mobileSearch.inert = !searchOpen;
+    PodMenu.inert = !desktopOpen;
+    PodMenu.style.height = desktopOpen ? "360px" : "0px";
+    updateMenuViewport();
 }
-function WidthPoisk(){
-    Width = window.innerWidth;
-    PodMenu.style.width = `${Width}px`;
-    DivPoisk.style.width = `${Width - 430}px`;
-    DivPoiskk.style.width = `${Width}px`;
-    DivResultt.style.maxWidth = `${Width - 50}px`;
 
-
-    if(Width <= 2100){
-        DivResult.style.maxWidth = `${Width - 530}px`;
+checkboxMain.addEventListener("change", () => setMenu(checkboxMain.checked ? "navigation" : null));
+searchToggle.addEventListener("click", () => {
+    if (mobileMenu.matches) {
+        setMenu(menuMode === "search" ? null : "search");
+    } else if (!menuMode) {
+        setMenu("search");
     }
-    else{
-        DivResult.style.maxWidth = `1450px`;
-    }
+});
+function placePreferences() {
+    if (mobileMenu.matches) mobilePreferences.append(desktopPreferences);
+    else desktopPreferencesAnchor.before(desktopPreferences);
 }
-WidthPoisk();
+
+const closeMenuOnLayoutChange = () => {
+    setMenu(null);
+    placePreferences();
+};
+if (mobileMenu.addEventListener) mobileMenu.addEventListener("change", closeMenuOnLayoutChange);
+else mobileMenu.addListener(closeMenuOnLayoutChange);
+placePreferences();
+menuViewport?.addEventListener("resize", updateMenuViewport);
+menuViewport?.addEventListener("scroll", updateMenuViewport, { passive: true });
+window.addEventListener("resize", updateMenuViewport);
+window.addEventListener("pagehide", () => setMenu(null));
 
 let HoverMenu2 = document.querySelector('#DivBraslets');
 let HoverMenu5 = document.querySelector('#DivInstagram');
@@ -156,21 +115,8 @@ HoverMenu5.addEventListener('mouseout', () =>{
     MenuDiv5.style.opacity = "0";
 })
 
-checkboxMain.addEventListener('mouseover', () => {
-    if (checkboxMain.checked == false){
-        line1.style.transform = "translateY(-3px)";
-        line3.style.transform = "translateY(3px)";
-    }
-})
-checkboxMain.addEventListener('mouseout', () => {
-    if(checkboxMain.checked == false){
-        line1.style.transform = "translateY(0px)";
-        line3.style.transform = "translateY(0px)";
-    }
-})
-
-
 let menuInp = document.querySelector("#menuPoisk");
+menuInp.form.addEventListener("submit", event => event.preventDefault());
 let searchTimeout; // Переменная для задержки запроса
 
 menuInp.addEventListener("input", () => {
@@ -188,10 +134,11 @@ menuInp.addEventListener("input", () => {
         fetch(`/search?query=${encodeURIComponent(query)}`)
             .then(response => response.json())
             .then(data => {
+                if (menuInp.value.trim() !== query) return;
                 menuDiv.innerHTML = "";
 
                 if (data.length == 0) {
-                    menuDiv.innerHTML = "<p>Ничего не найдено</p>";
+                    menuDiv.innerHTML = `<p>${escapeHTML(siteText('Ничего не найдено'))}</p>`;
                     return;
                 }
 
@@ -206,8 +153,8 @@ menuInp.addEventListener("input", () => {
                           <div class="test">
                             <p class="product-price">${escapeHTML(product.price)}&#8376;</p>
                             <div class="DivInfo">
-                              <img src="/static/icon/black/sumka.png" data-icon="sumka.png" class="Con2Icon" alt="Сумка">
-                              <p class="BthInfo"><ins>Подробнее</ins></p>
+                              <img src="/static/icon/${document.documentElement.dataset.theme === 'dark' ? 'white' : 'black'}/sumka.png" data-icon="sumka.png" class="Con2Icon" alt="">
+                              <p class="BthInfo"><ins>${escapeHTML(siteText('Подробнее'))}</ins></p>
                             </div>
                           </div>
                         </a>
@@ -238,10 +185,11 @@ menuInpp.addEventListener("input", () => {
         fetch(`/search?query=${encodeURIComponent(queryy)}`)
             .then(response => response.json())
             .then(data => {
+                if (menuInpp.value.trim() !== queryy) return;
                 menuDivv.innerHTML = "";
 
                 if (data.length == 0) {
-                    menuDivv.innerHTML = "<p>Ничего не найдено</p>";
+                    menuDivv.innerHTML = `<p>${escapeHTML(siteText('Ничего не найдено'))}</p>`;
                     return;
                 }
 
@@ -256,8 +204,8 @@ menuInpp.addEventListener("input", () => {
                             <div class="test">
                                 <p class="product-price">${escapeHTML(product.price)}&#8376;</p>
                                 <div class="DivInfo">
-                                    <img src="/static/icon/black/sumka.png" class="Con2Icon" data-icon="sumka.png" alt="Сумка">
-                                    <p class="BthInfo"><ins>Подробнее</ins></p>
+                                    <img src="/static/icon/${document.documentElement.dataset.theme === 'dark' ? 'white' : 'black'}/sumka.png" class="Con2Icon" data-icon="sumka.png" alt="">
+                                    <p class="BthInfo"><ins>${escapeHTML(siteText('Подробнее'))}</ins></p>
                                 </div>
                             </div>
                         </div>
@@ -291,8 +239,3 @@ podPhone.addEventListener("click", (e) => {
         window.location.href="/";
     }, 1000);
 })
-
-// Проверка при изменении размера окна
-window.addEventListener('resize', checkWidth);
-
-

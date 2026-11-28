@@ -1,14 +1,19 @@
 # Host Nginx -> host Gunicorn at 127.0.0.1:5000.
 # Install your TLS certificate first; replace domains/paths for another site.
+# Include this file in the http context. Log paths without query strings.
+log_format kodee '$remote_addr [$time_local] "$request_method $uri $server_protocol" $status $body_bytes_sent';
+
 server {
     listen 80;
     server_name kodee.kz www.kodee.kz;
+    access_log /var/log/nginx/kodee-access.log kodee;
     return 301 https://kodee.kz$request_uri;
 }
 
 server {
     listen 443 ssl;
     server_name kodee.kz www.kodee.kz;
+    access_log /var/log/nginx/kodee-access.log kodee;
     ssl_certificate /etc/letsencrypt/live/kodee.kz/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/kodee.kz/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;

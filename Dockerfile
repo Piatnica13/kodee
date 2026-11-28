@@ -1,6 +1,7 @@
 FROM python:3.14-slim
 WORKDIR /kodee
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 kodee

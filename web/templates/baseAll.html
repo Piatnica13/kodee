@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ site_language }}">
   <head>
     <meta charset="UTF-8" />
     {% if request.endpoint == 'web.index' %}
@@ -8,7 +8,7 @@
     <script src="/static/js/safe.js"></script>
     <script src="/static/js/navigation.js" defer></script>
 
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    {% if code is not defined %}<meta name="csrf-token" content="{{ csrf_token() }}" />{% endif %}
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link
@@ -26,14 +26,14 @@
       'web.shop': 'Кулоны на нити, монетки с гравировкой и бегунки KoDee Desire. Три коллекции, фотографии изделий и цены в каталоге мастерской в Караганде.',
       'web.contact': 'Контакты ювелирной мастерской KoDee Desire в Караганде: телефон и Instagram.',
       'web.individual_order': 'Гравировка имени, даты или рисунка на монетке и украшения на заказ KoDee Desire. Посмотрите примеры, сравните монетки и обсудите идею с мастерской в Караганде.',
-      'web.help': 'О мастерской KoDee Desire и украшениях с историей.'
+      'web.help': 'Размеры, заказ, гравировка, доставка, уход за украшениями и условия возврата KoDee Desire.'
     } %}
     {% if product is defined %}
       <meta name="description" content="{{ product_meta_description(product) }}" />
     {% elif category is defined %}
-      <meta name="description" content="{{ category_content.get('description', category_label(category) ~ ' в каталоге KoDee Desire. Выберите изделие по названию и описанию, уточните детали у мастерской.') }}" />
+      <meta name="description" content="{{ t(category_content.get('description', category_label(category) ~ t(' в каталоге KoDee Desire. Выберите изделие по названию и описанию, уточните детали у мастерской.'))) }}" />
     {% elif request.endpoint in descriptions %}
-      <meta name="description" content="{{ descriptions[request.endpoint] }}" />
+      <meta name="description" content="{{ t(descriptions[request.endpoint]) }}" />
     {% endif %}
     {% if request.endpoint in ['web.index', 'web.shop', 'web.product', 'web.category', 'web.thread_bracelets', 'web.contact', 'web.individual_order', 'web.help'] %}
       <link rel="canonical" href="https://kodee.kz{{ url_for(request.endpoint, **(request.view_args or {})) }}" />
@@ -42,110 +42,31 @@
     <meta property="og:image" content="https://kodee.kz/static/image/body/obedinenie.webp" />
 
     <script>
-      const savedTheme = localStorage.getItem("theme") || "light";
-
-      document.documentElement.dataset.themee = savedTheme;
-
-      const themee =
-        savedTheme === "light"
-          ? {
-              "--main-bg": "#fffaf5",
-              "--add-bg": "#e5d7cc",
-              "--black": "#3a3a3a",
-              "--white": "#000",
-              "--grey": "#b8ada6",
-              "--border": "#decabc",
-              "--shadow": "#f2e0d5",
-              "--gradient":
-                "linear-gradient(145deg, #f7eee7, #fffaf5, #f1e8dd)",
-              "--main-footer": "#e5d7cc",
-              "--add-footer": "#d2c2b5",
-            }
-          : {
-              "--main-bg": "#2e2e2e",
-              "--add-bg": "#3e3e3e",
-              "--black": "#ffffff",
-              "--white": "#ffffff",
-              "--grey": "#999999",
-              "--border": "#5a5a5a",
-              "--shadow": "#1a1a1a",
-              "--gradient": "linear-gradient(145deg, #383838, #2e2e2e)",
-              "--main-footer": "#1c1c1c",
-              "--add-footer": "#292929",
-            };
-
-      for (let key in themee) {
-        if (key.startsWith("--")) {
-          document.documentElement.style.setProperty(key, themee[key]);
-        }
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
       }
     </script>
-    <style>
-      html {
-        background-color: var(--main-bg);
-        color: var(--white);
-        transition: background 0.5s ease-in-out, color 0.5s ease-in-out;
-      }
-
-      body {
-        margin: 0;
-        background-color: var(--main-bg);
-        color: var(--white);
-        transition: background 0.5s ease-in-out, color 0.5s ease-in-out;
-        font-family: sans-serif;
-      }
-      body.page-leaving { opacity: 0; transition: opacity 0.3s ease-in-out; }
-    </style>
+    <link rel="stylesheet" href="/static/css/site_preferences.css">
+    <script src="/static/js/theme.js" defer></script>
+    {% if browser_messages %}<script id="site-messages" type="application/json">{{ browser_messages|tojson }}</script>{% endif %}
+    <script src="/static/js/i18n.js"></script>
     {% block titlee %}{% endblock %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/privacy.css') }}" />
-    <script src="{{ url_for('static', filename='js/privacy.js') }}" defer></script>
+    <link rel="stylesheet" href="/static/css/privacy.css" />
+    <script src="/static/js/privacy.js" defer></script>
   </head>
 
   <body>
-    <section id="theme">
-      <div
-        style="
-          width: 50px;
-          height: 50px;
-          position: fixed;
-          bottom: 15%;
-          right: 10%;
-          z-index: 1005;
-          border-radius: 50%;
-          background-color: var(--add-bg);
-          display: none;
-          justify-content: center;
-          align-items: center;
-          box-shadow: 0 0 15px var(--grey);
-          transition: background 0.5s ease-in-out;
-        "
-        ,
-        id="switchTheme"
-      >
-        <img
-          src="/static/icon/black/sun.png"
-          style="width: 35px; height: 35px; position: absolute"
-          alt="Светлая тема"
-          id="bthLight"
-        />
-        <img
-          src="/static/icon/white/moon.png"
-          style="width: 35px; height: 35px; position: absolute"
-          alt="Темная тема"
-          id="bthDark"
-        />
-      </div>
-    </section>
-
     <section id="divMessegeBox"></section>
 
     {% block bodyy %} {% endblock %}
     <section id="cookie-preferences" class="cookie-preferences" aria-labelledby="cookie-title" hidden
-      {% if config.get('ANALYTICS_ENABLED', True) and request.endpoint in ('web.index', 'web.shop', 'web.category', 'web.thread_bracelets', 'web.product') and not request.query_string %}data-metrika="101431606"{% endif %}>
-      <p id="cookie-title">Cookie помогают сайту работать.</p>
+      {% if config.get('ANALYTICS_ENABLED', True) and request.endpoint in ('web.index', 'web.shop', 'web.category', 'web.thread_bracelets', 'web.product') and not (request.args.keys()|reject('equalto', 'lang')|list) %}data-metrika="101431606"{% endif %}>
+      <p id="cookie-title">{{ t("Cookie помогают сайту работать.") }}</p>
       <div class="cookie-actions">
-        <button type="button" data-cookie-choice="necessary">Только необходимые</button>
-        <button type="button" data-cookie-choice="analytics">Все cookie</button>
+        <button type="button" data-cookie-choice="necessary">{{ t("Только необходимые") }}</button>
+        <button type="button" data-cookie-choice="analytics">{{ t("Все cookie") }}</button>
       </div>
     </section>
   </body>

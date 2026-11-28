@@ -32,7 +32,7 @@ zoom.addEventListener('click', event => { if (event.target === zoom) zoom.close(
 
 document.querySelector('#productMaterial').addEventListener('change', function() {
   if (['Золото 585 (Белое)', 'Золото 585 (Жёлтое)'].includes(this.value))
-    showToast('Изделия из белого и жёлтого золота 585 изготавливаются на заказ, до 2 недель', 10, 5000);
+    showToast(siteText('Изделия из белого и жёлтого золота 585 изготавливаются на заказ, до 2 недель'), 10, 5000);
 });
 
 async function productAction(url, payload) {
@@ -40,10 +40,10 @@ async function productAction(url, payload) {
     const response = await fetch(url, {method:'POST', credentials:'include',
       headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken}, body:JSON.stringify(payload)});
     const result = await response.json();
-    showToast(result.message || result.error || 'Не удалось выполнить действие');
+    showToast(result.message || result.error || siteText('Не удалось выполнить действие'));
     return response.ok && result.success;
   } catch (_) {
-    showToast('Не удалось выполнить действие. Повторите попытку.');
+    showToast(siteText('Не удалось выполнить действие. Повторите попытку.'));
     return false;
   }
 }

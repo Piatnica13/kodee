@@ -212,3 +212,11 @@ class BotState(db.Model):
     chat_id = db.Column(BigInteger, primary_key=True)
     data = db.Column(JSON, nullable=False, default=dict)
     expires_at = db.Column(db.Float, nullable=False)
+
+
+class AuthAttempt(db.Model):
+    __tablename__ = 'auth_attempts'
+
+    key = db.Column(db.String(64), primary_key=True)
+    window = db.Column(BigInteger, primary_key=True, index=True)
+    count = db.Column(db.Integer, nullable=False)

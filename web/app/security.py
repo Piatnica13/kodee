@@ -1,6 +1,6 @@
 from flask import session, current_app
 from db.models import User, db
-import os
+import hmac
 
 
 def current_user():
@@ -19,10 +19,26 @@ def current_user():
 def is_admin():
     user = current_user()
     admin_email = current_app.config.get('ADMIN_EMAIL', '').strip().lower()
-    return bool(user and admin_email and session.get('admin') is True and user.email and user.email.lower() == admin_email)
+    if not (user and admin_email and session.get('admin') is True and user.email and user.email.lower() == admin_email):
+        return False
+    marker = admin_session_marker()
+    return bool(marker and hmac.compare_digest(session.get('admin_session', ''), marker))
+
+
+def admin_session_marker():
+    """Invalidate elevated sessions when the configured admin password is rotated."""
+    password = current_app.config.get('ADMIN_PASSWORD')
+    if not password:
+        return None
+    secret = current_app.secret_key
+    if isinstance(secret, str):
+        secret = secret.encode()
+    return hmac.digest(secret, b'admin-session:' + password.encode(), 'sha256').hex()
 
 
 def establish_session(user, admin=False):
     session.clear()
     session['user_id'] = user.id
     session['admin'] = bool(admin)
+    if admin:
+        session['admin_session'] = admin_session_marker()

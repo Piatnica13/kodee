@@ -1,7 +1,6 @@
 {% extends "base.html" %} {% block title %}
 <title>
-  Профиль — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА ЛЕСКЕ
-  | КАРАГАНДА
+  {{ t("Профиль — KoDee Desire - БРАСЛЕТЫ ЖЕЛАНИЙ | ЗОЛОТО 585 ПРОБЫ | КОЛЬЕ НА ЛЕСКЕ\n  | КАРАГАНДА") }}
 </title>
 {% endblock %} {% block style %}
 <link rel="stylesheet" href="/static/css/profil.css" />
@@ -10,139 +9,111 @@
 <section id="ProfilBody">
   <div id="ProfilMain">
     <section  class="div100px"></section>
-    <section id="ProfilTop">
-      <h1>Добро пожаловать</h1>
+    <section id="ProfilTop"{% if active_tab != "profile" %} hidden{% endif %}>
+      <h1>{{ t("Добро пожаловать") }}</h1>
     </section>
     <section id="ProfilMenuBottom">
       <div id="ProfilMenu">
         <section id="ProfilMenuRight">
-          <article class="ProfilMenuItem Profillinia" id="ProdilMenuItemFavorites">
+          <article class="ProfilMenuItem Profillinia" id="ProdilMenuItemFavorites" data-profile-target="favorites" role="button" tabindex="0">
             <img
               src="/static/icon/black/like.png"
               data-icon="like.png"
-              alt="Избранные товары"
+              alt="{{ t("Избранные товары") }}"
             />
-            <label for="Избранное" class="ProfilForPhone">Избранное</label>
+            <label for="Избранное" class="ProfilForPhone">{{ t("Избранное") }}</label>
           </article>
-          <article class="ProfilMenuItem" id="ProfilMenuItemProfil">
+          <article class="ProfilMenuItem" id="ProfilMenuItemProfil" data-profile-target="profile" role="button" tabindex="0">
             <img
               src="/static/icon/black/profil.png"
               data-icon="profil.png"
-              alt="Профиль"
+              alt="{{ t("Профиль") }}"
             />
-            <label for="Профиль" class="ProfilForPhone">Профиль</label>
+            <label for="Профиль" class="ProfilForPhone">{{ t("Профиль") }}</label>
           </article>
-          <article class="ProfilMenuItem ProfilMenuItemPass" id="ProfilEdit">
+          <article class="ProfilMenuItem ProfilMenuItemPass" id="ProfilEdit" data-profile-target="edit" role="button" tabindex="0">
             <img
               src="/static/icon/black/pen.png"
               data-icon="pen.png"
-              alt="Изменить профиль"
+              alt="{{ t("Изменить профиль") }}"
             />
             <label for="Изменить профиль" class="ProfilForPhone"
-              >Изменить профиль</label
+              >{{ t("Изменить профиль") }}</label
             >
           </article>
           {% if user.password %}
-          <article class="ProfilMenuItem" id="ProfilMenuItemPassword">
+          <article class="ProfilMenuItem" id="ProfilMenuItemPassword" data-profile-target="password" role="button" tabindex="0">
             <img
               src="/static/icon/black/rotation-lock.png"
-              alt="Изменить пароль"
+              alt="{{ t("Изменить пароль") }}"
               data-icon="rotation-lock.png"
             />
             <label for="Изменить пароль" class="ProfilForPhone"
-              >Изменить пароль</label
+              >{{ t("Изменить пароль") }}</label
             >
           </article>
           {% else %}
           <label id="profilNotUserPasswor"></label>
           {% endif %}
-          <article class="ProfilMenuItem Profillinia" id="ProfilMenuItemAddress">
+          <article class="ProfilMenuItem Profillinia" id="ProfilMenuItemAddress" data-profile-target="address" role="button" tabindex="0">
             <img
               src="/static/icon/black/tochka.png"
               data-icon="tochka.png"
-              alt="Адрес"
+              alt="{{ t("Адрес") }}"
             />
-            <label for="Адрес" class="ProfilForPhone">Адрес доставки</label>
+            <label for="Адрес" class="ProfilForPhone">{{ t("Адрес доставки") }}</label>
           </article>
-          <a href="/logout">
-            <article class="ProfilMenuItem ProfilExit">
+          <form action="{{ url_for('web.logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="ProfilMenuItem ProfilExit" aria-label="{{ t('Выйти из аккаунта') }}">
               <img
                 src="/static/icon/black/logout.png"
                 class="ProfilInvisibolImg"
                 data-icon="logout.png"
+                alt=""
               />
-              <label for="Выход" class="ProfilForPhone"
-                >Выйти из аккаунта</label
-              >
-            </article>
-          </a>
+              <span class="ProfilForPhone">{{ t("Выйти из аккаунта") }}</span>
+            </button>
+          </form>
         </section>
         <section id="ProfilMenuLeft">
-          <article id="ProfilLeftFavoritess" class="ProfilOb">
+          <article id="ProfilLeftFavoritess" class="ProfilOb" data-profile-panel="favorites"{% if active_tab != "favorites" %} hidden{% endif %}>
             <div class="ProfilTitle">
-              <h1 class="ProfilHeaderText">Избранные товары</h1>
+              <h1 class="ProfilHeaderText">{{ t("Избранные товары") }}</h1>
             </div>
             <div id="prodictObertka2">
               <div id="prodilGridCardd">
                 {% if favorite_products == []%}
                 <div id="productNoProduct">
-                  <h1 style="font-size: 1.5em">Товары пока не добавлены</h1>
+                  <h1 style="font-size: 1.5em">{{ t("Товары пока не добавлены") }}</h1>
                 </div>
                 {% else %} {% for product in favorite_products %}
-                <a
-                  href="/product/{{product.slug}}"
-                  style="color: black; text-decoration: none"
-                >
-                  <div class="product-card">
-                    <div style="width: 250px; height: 250px">
-                      {% for image in product.images %}
-                      <img
-                        src="{{ image.img1 }}"
-                        class="productFotos productImg{{ image.num }}"
-                        alt="Продукция"
-                      />
-                      {% endfor %}
-                    </div>
-                    <p class="product-title">{{product.name}}</p>
-                    <div class="test">
-                      <p class="product-price">{{product.price}}&#8376;</p>
-                      <div class="DivInfo">
-                        <img
-                          src="/static/icon/black/sumka.png"
-                          class="Con2Icon"
-                          alt="Сумка"
-                          data-icon="sumka.png"
-                        />
-                        <p class="BthInfo"><ins><span>Подробнее</span></ins></p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
+                {% include '_product_card.html' %}
                 {% endfor %} {% endif %}
               </div>
             </div>
           </article>
-          <article id="ProfilLeftProfil" class="ProfilOb">
+          <article id="ProfilLeftProfil" class="ProfilOb" data-profile-panel="profile"{% if active_tab != "profile" %} hidden{% endif %}>
             <div id="ProfilLeftProfilTitle" class="ProfilTitle">
-              <h1 class="ProfilHeaderText">Профиль пользова&shy;теля</h1>
+              <h1 class="ProfilHeaderText">{{ t("Профиль пользова&shy;теля")|safe }}</h1>
             </div>
             <div>
               <div class="ProfilInfo" id="ProfilProfil">
-                <div class="ProfilEdit" id="ProfilEditt">
+                <div class="ProfilEdit" id="ProfilEditt" data-profile-target="edit" role="button" tabindex="0">
                   <img
                     src="/static/icon/black/pen.png"
-                    alt="Изменить профиль"
+                    alt="{{ t("Изменить профиль") }}"
                     data-icon="pen.png"
                   />
-                  <label for="EditInfo">Изменить</label>
+                  <label for="EditInfo">{{ t("Изменить") }}</label>
                 </div>
                 <div id="ProfilMainInfo" class="ProfilInfo">
-                  <label style="font-size: 30px; width: 100%"
-                    >Основные данные</label
+                  <label class="profile-data-heading"
+                    >{{ t("Основные данные") }}</label
                   >
                   <div id="ProfilNameAndSurename">
                     <label for="NameSurename" class="labelForNameSurename"
-                      >Фамилия и имя</label
+                      >{{ t("Фамилия и имя") }}</label
                     ><br />
                     <label
                       for="userNameSurename"
@@ -162,7 +133,7 @@
                   </div>
                   <div id="ProfilPhone">
                     <label for="NameSurename" class="labelForNameSurename"
-                      >Телефон</label
+                      >{{ t("Телефон") }}</label
                     ><br />
                     <label
                       for="userNameSurename"
@@ -172,7 +143,7 @@
                   </div>
                   <div id="ProfilAdres">
                     <label for="NameSurename" class="labelForNameSurename"
-                      >Адрес</label
+                      >{{ t("Адрес") }}</label
                     ><br />
                     <label
                       for="userNameSurename"
@@ -185,29 +156,33 @@
             </div>
           </article>
           {% if user.password %}
-          <article id="ProfilLeftChanchPass" class="ProfilOb">
-            <div class="ProfilTitle"><h1 class="ProfilHeaderText">Изменение пароля</h1></div>
+          <article id="ProfilLeftChanchPass" class="ProfilOb" data-profile-panel="password" hidden>
+            <div class="ProfilTitle"><h1 class="ProfilHeaderText">{{ t("Изменение пароля") }}</h1></div>
             <form id="ProfilMainPass" method="POST" action="/profil/update_password">
               <input type="hidden" name="csrf_token" value="{{ formPass.csrf_token._value() }}">
               <div id="ProfilInpsPass">
                 <div id="ProfilFInpPass" class="ProfilInpPass">
-                  <label for="" class="ProfilLabels">Новый пароль</label>
+                  <label for="" class="ProfilLabels">{{ t("Новый пароль") }}</label>
                   <div>
                     <img
                       src="/static/icon/black/pass.png"
                       class="ProfilImgsS"
-                      alt="Password"
+                      alt="{{ t('Пароль') }}"
                     />
                     <input
                       type="password"
                       name="newPass"
+                      autocomplete="new-password"
+                      minlength="6"
+                      maxlength="128"
+                      required
                       class="ProfilTextInp"
                     />
                   </div>
                 </div>
                 <div id="ProfilSInpPass" class="ProfilInpPass">
                   <label for="" class="ProfilLabels"
-                    >Подтверждение нового пароля</label
+                    >{{ t("Подтверждение нового пароля") }}</label
                   >
                   <div>
                     <img
@@ -218,6 +193,10 @@
                     <input
                       type="password"
                       name="reNewPass"
+                      autocomplete="new-password"
+                      minlength="6"
+                      maxlength="128"
+                      required
                       class="ProfilTextInp"
                     />
                   </div>
@@ -230,14 +209,14 @@
                   value="1"
                   id="ProfilBth"
                 >
-                  Сохранить
+                  {{ t("Сохранить") }}
                 </button>
               </div>
             </form>
           </article>
           {% endif %}
-          <article id="ProfilLeftChanchInfo" class="ProfilOb">
-            <div class="ProfilTitle"><h1 class="ProfilHeaderText">Изменение информации</h1></div>
+          <article id="ProfilLeftChanchInfo" class="ProfilOb" data-profile-panel="edit" hidden>
+            <div class="ProfilTitle"><h1 class="ProfilHeaderText">{{ t("Изменение информации") }}</h1></div>
             <form id="ProfilSplit" method="post" action="/profil/update_user">
               <input type="hidden" name="csrf_token" value="{{ formSplit.csrf_token._value() }}">
               <div id="ProfilChangeInfoDivInp">
@@ -250,7 +229,7 @@
                   <input
                     name="name" value="{{ user.name or '' }}"
                     type="text"
-                    placeholder="Имя"
+                    placeholder="{{ t("Имя") }}"
                     class="ProfilChangeInfoInp"
                   />
                 </div>
@@ -263,7 +242,7 @@
                   <input
                     name="last_name" value="{{ user.last_name or '' }}"
                     type="text"
-                    placeholder="Фамилия"
+                    placeholder="{{ t("Фамилия") }}"
                     class="ProfilChangeInfoInp"
                   />
                 </div>
@@ -271,20 +250,20 @@
                   <img
                     src="/static/icon/black/phone.png"
                     id="ProfilImgPhone"
-                    alt="Номер телефона"
+                    alt="{{ t("Номер телефона") }}"
                     class="ProfilImgs"
                   />
                   <input
                     name="phone" value="{{ user.phone or '' }}"
                     type="number"
-                    placeholder="Телефон"
+                    placeholder="{{ t("Телефон") }}"
                     class="ProfilChangeInfoInp"
                   />
                 </div>
                 <div class="ProfilDivImgs">
                   <img
                     src="/static/icon/black/pass.png"
-                    alt="Емаил"
+                    alt="{{ t("Емаил") }}"
                     class="ProfilImgs"
                   />
                   <input
@@ -302,17 +281,17 @@
                   value="1"
                   type="submit"
                 >
-                  <span>Сохранить</span>
+                  <span>{{ t("Сохранить") }}</span>
                 </button>
               </div>
             </form>
           </article>
-          <article id="ProfilLeftAddAddress">
-            <div class="ProfilTitle"><h1 class="ProfilHeaderText">Адреса доставки</h1></div>
+          <article id="ProfilLeftAddAddress" class="ProfilOb" data-profile-panel="address" hidden>
+            <div class="ProfilTitle"><h1 class="ProfilHeaderText">{{ t("Адреса доставки") }}</h1></div>
             <div id="ProfilObertka1">
               <div id="PrfilMatch">
                 <div id="ProfilAddAdd">
-                  <button id="ProfilBthAddAdd"><span>Добавить</span></button>
+                  <button id="ProfilBthAddAdd"><span>{{ t("Добавить") }}</span></button>
                 </div>
                 <form id="ProfilAddMain" method="POST" action="/profil/change_address">
                   <input type="hidden" name="csrf_token" value="{{ formAddress.csrf_token._value() }}">
@@ -347,8 +326,8 @@
                       <div id="ProfilAddDiv">
                         <label>{{ address.name }}</label><br />
                         <label
-                          >г.{{ address.city }} ул.{{ address.street }} д.{{
-                          address.home }} кв.{{ address.flat }}</label
+                          >{{ t("г.") }}{{ address.city }} {{ t("ул.") }}{{ address.street }} {{ t("д.") }}{{
+                          address.home }} {{ t("кв.") }}{{ address.flat }}</label
                         >
                       </div>
                       <img
@@ -373,7 +352,7 @@
                       name="work_with_address"
                       value="1"
                     >
-                      <span>Сохранить</span>
+                      <span>{{ t("Сохранить") }}</span>
                     </button>
                   </div>
                 </form>
@@ -384,11 +363,11 @@
                       <img
                         src="/static/icon/black/tochka.png"
                         class="ProfilAddImgs"
-                        alt="Имя"
+                        alt="{{ t("Имя") }}"
                       />
                       <input
                         type="text"
-                        placeholder="Название (можете видеть только вы)"
+                        placeholder="{{ t("Название (можете видеть только вы)") }}"
                         class="ProfilAddInp"
                         name="name"
                         id="profilName"
@@ -398,11 +377,11 @@
                       <img
                         src="/static/icon/black/tochka.png"
                         class="ProfilAddImgs"
-                        alt="Город"
+                        alt="{{ t("Город") }}"
                       />
                       <input
                         type="text"
-                        placeholder="Город"
+                        placeholder="{{ t("Город") }}"
                         class="ProfilAddInp"
                         name="city"
                         id="profilCity"
@@ -412,11 +391,11 @@
                       <img
                         src="/static/icon/black/tochka.png"
                         class="ProfilAddImgs"
-                        alt="Улица"
+                        alt="{{ t("Улица") }}"
                       />
                       <input
                         type="text"
-                        placeholder="Улица"
+                        placeholder="{{ t("Улица") }}"
                         class="ProfilAddInp"
                         name="street"
                         id="profilStreet"
@@ -426,11 +405,11 @@
                       <img
                         src="/static/icon/black/tochka.png"
                         class="ProfilAddImgs"
-                        alt="Дом"
+                        alt="{{ t("Дом") }}"
                       />
                       <input
                         type="text"
-                        placeholder="Дом"
+                        placeholder="{{ t("Дом") }}"
                         class="ProfilAddInp"
                         name="home"
                         id="profilHome"
@@ -440,11 +419,11 @@
                       <img
                         src="/static/icon/black/tochka.png"
                         class="ProfilAddImgs"
-                        alt="Квартира"
+                        alt="{{ t("Квартира") }}"
                       />
                       <input
                         type="text"
-                        placeholder="Квартира (не обязательно)"
+                        placeholder="{{ t("Квартира (не обязательно)") }}"
                         class="ProfilAddInp"
                         name="flat"
                         id="profilFlat"
@@ -457,7 +436,7 @@
                       value="1"
                       type="submit"
                     >
-                      <span>Добавить</span>
+                      <span>{{ t("Добавить") }}</span>
                     </button>
                   </div>
                 </form>
@@ -470,7 +449,7 @@
   </section>
   {% with messages = get_flashed_messages(with_categories=true) %} {% if
   messages %} {% for category, message in messages %}
-  <div class="message-box {{ category }}">{{ message }}</div>
+  <div class="message-box {{ category }}">{{ t(message) }}</div>
   {% endfor %} {% endif %} {% endwith %}
 </section>
 {% endblock %} {% block script %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-<title>KoDee Desire — кулоны на нити и украшения с гравировкой | Караганда</title>
+<title>{{ t("KoDee Desire — кулоны на нити и украшения с гравировкой | Караганда") }}</title>
 
 {% endblock %}{% block style %}
 <link rel="stylesheet" href="/static/css/index.css" media="all" />
@@ -33,55 +33,39 @@
 {% endif %}
 <div class="div100px"></div>
 
-<section id="Contener1" data-aos="fade-up" data-aos-delay="0">
-  <h1 class="visually-hidden">Кулоны желаний на нити и украшения с гравировкой KoDee Desire</h1>
-  <div id="Con1Img">
-    
-    <img
-      src="/static\image\slider\img2.webp"
-      alt="Браслет снежинка"
-      id="Con1Img2"
-      class="Con1imgs"
-    />
-    <img
-      src="/static\image\slider\img3.webp"
-      alt="Браслет мальчик"
-      id="Con1Img3"
-      class="Con1imgs"
-    />
-    <img
-      src="/static\image\slider\img4.webp"
-      alt="Бреслеты палнета, скрипичный ключ, самолет, роза ветров, сердце контур"
-      id="Con1Img4"
-      class="Con1imgs"
-    />
-    <img
-      src="/static/image/slider/img2.webp"
-      alt="Бреслет ангел, голубь, пульс, сердце контур"
-      id="Con1Img5"
-      class="Con1imgs"
-    />
+<section id="Contener1">
+  <h1 class="visually-hidden">{{ t("Кулоны желаний на нити и украшения с гравировкой KoDee Desire") }}</h1>
+  <div class="hero-viewport">
+    <div id="Con1Img">
+      <img src="/static/image/slider/img2.webp" alt="{{ t("Браслет снежинка") }}"
+           class="Con1imgs" width="1000" height="1000" fetchpriority="high" />
+      <img src="/static/image/slider/img3.webp" alt="{{ t("Браслет мальчик") }}"
+           class="Con1imgs" width="1000" height="1000" />
+      <img src="/static/image/slider/img4.webp" alt="{{ t("Браслеты Планета, Скрипичный ключ, Самолёт, Роза ветров и Сердце") }}"
+           class="Con1imgs" width="1200" height="1200" />
+      <img src="/static/image/slider/img2.webp" alt="" aria-hidden="true"
+           class="Con1imgs" width="1000" height="1000" />
+    </div>
   </div>
   <blockquote id="Con1Text" style="margin: 0">
     <p id="text1">
-      “Каждый браслет, который мы создаем, — это не просто украшение. Это
-      напоминание о ваших мечтах и вере в то, что они сбудутся„
+      {{ t("“Каждый браслет, который мы создаем, — это не просто украшение. Это\n      напоминание о ваших мечтах и вере в то, что они сбудутся„") }}
     </p>
     <cite id="text2"
-      ><em>-Юлия, Основатель <span lang="en">Kodee&nbspDesire</span></em></cite
+      ><em>{{ t("-Юлия, Основатель") }} <span lang="en">Kodee&nbspDesire</span></em></cite
     >
   </blockquote>
 </section>
 
-<nav class="home-intent-links" aria-label="Выбор украшения">
-  <p>Знаки, которые хочется носить. Слова, которые хочется сохранить.</p>
-  <a href="{{ url_for('web.thread_bracelets') }}">Кулоны на нити</a>
-  <a href="{{ url_for('web.category', category='Монеточка') }}">Монетки с гравировкой</a>
-  <a href="{{ url_for('web.category', category='Бегунок') }}">Бегунки</a>
+<nav class="home-intent-links" aria-label="{{ t("Выбор украшения") }}">
+  <p>{{ t("Знаки, которые хочется носить. Слова, которые хочется сохранить.") }}</p>
+  <a href="{{ url_for('web.thread_bracelets') }}">{{ t("Кулоны на нити") }}</a>
+  <a href="{{ url_for('web.category', category='Монеточка') }}">{{ t("Монетки с гравировкой") }}</a>
+  <a href="{{ url_for('web.category', category='Бегунок') }}">{{ t("Бегунки") }}</a>
 </nav>
 
 <div style="width: 100%; height: 100%; background: var(--main-bg); display: flex; justify-content: center;">
-  <h2 style="background: var(--main-bg); font-size: 1.7rem">Символы на <strong>нити</strong></h2>
+  <h2 style="background: var(--main-bg); font-size: 1.7rem">{{ t("Символы на") }} <strong>{{ t("нити") }}</strong></h2>
 </div>
 
 <section id="Contener3">
@@ -103,12 +87,12 @@
     >
     <a href="/product/beskonechnost" style="text-decoration: none; color: var(--black)">
         <div class="Con3Text">
-          <h3 style="font-size: 1.33em"><strong>Кулон</strong> "Бес&shy;конечно&shy;сть"</h3>
+          <h3 style="font-size: 1.33em"><strong>{{ t("Кулон") }}</strong> <span lang="ru">"Бес&shy;конечно&shy;сть"</span></h3>
           <h4 style="font-size: 0.83em">
-            О желании, к которому хочется возвращаться.
+            {{ t("О желании, к которому хочется возвращаться.") }}
           </h4>
           <h4 style="font-size: 0.83em">
-            <span>{% if products['beskonechnost'].price %}{{ format_price(products['beskonechnost'].price) }} ₸{% else %}Цену уточняйте{% endif %}</span>
+            <span>{% if products['beskonechnost'].price %}{{ format_price(products['beskonechnost'].price) }} ₸{% else %}{{ t("Цену уточняйте") }}{% endif %}</span>
           </h4>
         </div>
       </a>
@@ -116,8 +100,8 @@
   </article>
   <a class="con3a" href="/product/beskonechnost" style="color: var(--black)">
     <div class="con3Btn">
-      Подробнее<span aria-hidden="true">></span> <br />
-      <span>о <strong>кулоне</strong> "Бесконечность"</span>
+      {{ t("Подробнее") }}<span aria-hidden="true">></span> <br />
+      <span>{{ t("о") }} <strong>{{ t("кулоне") }}</strong> <span lang="ru">"Бесконечность"</span></span>
     </div>
   </a>
 {% endif %}
@@ -133,12 +117,12 @@
     >
       <a href="/product/solntse" style="text-decoration: none; color: var(--black)">
         <div class="Con3Text">
-          <h3 style="font-size: 1.33em"><strong>Кулон</strong> "Солнце"</h3>
+          <h3 style="font-size: 1.33em"><strong>{{ t("Кулон") }}</strong> <span lang="ru">"Солнце"</span></h3>
           <h4 style="font-size: 0.83em">
-            О тепле, которое хочется сохранить.
+            {{ t("О тепле, которое хочется сохранить.") }}
           </h4>
           <h4 style="font-size: 0.83em">
-            <span>{% if products['solntse'].price %}{{ format_price(products['solntse'].price) }} ₸{% else %}Цену уточняйте{% endif %}</span>
+            <span>{% if products['solntse'].price %}{{ format_price(products['solntse'].price) }} ₸{% else %}{{ t("Цену уточняйте") }}{% endif %}</span>
           </h4>
         </div>
       </a>
@@ -153,13 +137,13 @@
   </article>
   <a class="con3a" href="/product/solntse" style="color: var(--black)">
     <div class="con3Btn">
-      Подробнее<span aria-hidden="true">></span> <br />
-      <span>о <strong>кулоне</strong> "Солнце"</span>
+      {{ t("Подробнее") }}<span aria-hidden="true">></span> <br />
+      <span>{{ t("о") }} <strong>{{ t("кулоне") }}</strong> <span lang="ru">"Солнце"</span></span>
     </div>
   </a>
 {% endif %}
 
-  <button id="con3more">Больше</button>
+  <button id="con3more">{{ t("Больше") }}</button>
 
   {% if products.get('samolet') %}
 <article
@@ -179,12 +163,12 @@
     >
       <a href="/product/samolet" style="text-decoration: none; color: var(--black)">
         <div class="Con3Text">
-          <h3 style="font-size: 1.33em"><strong>Кулон</strong> "Самолёт"</h3>
+          <h3 style="font-size: 1.33em"><strong>{{ t("Кулон") }}</strong> <span lang="ru">"Самолёт"</span></h3>
           <h4 style="font-size: 0.83em">
-            О местах, где ещё предстоит побывать.
+            {{ t("О местах, где ещё предстоит побывать.") }}
           </h4>
           <h4 style="font-size: 0.83em">
-            <span>{% if products['samolet'].price %}{{ format_price(products['samolet'].price) }} ₸{% else %}Цену уточняйте{% endif %}</span>
+            <span>{% if products['samolet'].price %}{{ format_price(products['samolet'].price) }} ₸{% else %}{{ t("Цену уточняйте") }}{% endif %}</span>
           </h4>
         </div>
       </a>
@@ -192,8 +176,8 @@
   </article>
   <a class="con3a  con3invis" href="/product/samolet" style="color: var(--black)">
     <div class="con3Btn">
-      Подробнее<span aria-hidden="true">></span> <br />
-      <span>о <strong>кулоне</strong> "Самолёт"</span>
+      {{ t("Подробнее") }}<span aria-hidden="true">></span> <br />
+      <span>{{ t("о") }} <strong>{{ t("кулоне") }}</strong> <span lang="ru">"Самолёт"</span></span>
     </div>
   </a>
 {% endif %}
@@ -210,12 +194,12 @@
       <a href="/product/derevo" style="text-decoration: none; color: var(--black)">
 
         <div class="Con3Text">
-          <h3 style="font-size: 1.33em"><strong>Кулон</strong> "Дерево"</h3>
+          <h3 style="font-size: 1.33em"><strong>{{ t("Кулон") }}</strong> <span lang="ru">"Дерево"</span></h3>
           <h4 style="font-size: 0.83em">
-            О связи с теми, кого хочется держать рядом.
+            {{ t("О связи с теми, кого хочется держать рядом.") }}
           </h4>
           <h4 style="font-size: 0.83em">
-            <span>{% if products['derevo'].price %}{{ format_price(products['derevo'].price) }} ₸{% else %}Цену уточняйте{% endif %}</span>
+            <span>{% if products['derevo'].price %}{{ format_price(products['derevo'].price) }} ₸{% else %}{{ t("Цену уточняйте") }}{% endif %}</span>
           </h4>
         </div>
       </a>
@@ -230,8 +214,8 @@
   </article>
   <a class="con3a  con3invis" href="/product/derevo" style="color: var(--black)">
     <div class="con3Btn">
-      Подробнее<span aria-hidden="true">></span> <br />
-      <span>о <strong>кулоне</strong> "Дерево"</span>
+      {{ t("Подробнее") }}<span aria-hidden="true">></span> <br />
+      <span>{{ t("о") }} <strong>{{ t("кулоне") }}</strong> <span lang="ru">"Дерево"</span></span>
     </div>
   </a>
 {% endif %}
@@ -254,12 +238,12 @@
     >
     <a href="/product/brilliant" style="text-decoration: none; color: var(--black)">
         <div class="Con3Text">
-          <h3 style="font-size: 1.33em"><strong>Кулон</strong> "Бриллиант"</h3>
+          <h3 style="font-size: 1.33em"><strong>{{ t("Кулон") }}</strong> <span lang="ru">"Бриллиант"</span></h3>
           <h4 style="font-size: 0.83em">
-            О достижении, которым хочется гордиться.
+            {{ t("О достижении, которым хочется гордиться.") }}
           </h4>
           <h4 style="font-size: 0.83em">
-            <span>{% if products['brilliant'].price %}{{ format_price(products['brilliant'].price) }} ₸{% else %}Цену уточняйте{% endif %}</span>
+            <span>{% if products['brilliant'].price %}{{ format_price(products['brilliant'].price) }} ₸{% else %}{{ t("Цену уточняйте") }}{% endif %}</span>
           </h4>
         </div>
       </a>
@@ -269,8 +253,8 @@
 
   <a class="con3a  con3invis" href="/product/brilliant" style="color: var(--black)">
     <div class="con3Btn">
-      Подробнее<span aria-hidden="true">></span> <br />
-      <span>о <strong>кулоне</strong> "Бриллиант"</span>
+      {{ t("Подробнее") }}<span aria-hidden="true">></span> <br />
+      <span>{{ t("о") }} <strong>{{ t("кулоне") }}</strong> <span lang="ru">"Бриллиант"</span></span>
     </div>
   </a>
 {% endif %}
@@ -287,12 +271,12 @@
       <a href="/product/klever" style="text-decoration: none; color: var(--black)">
 
         <div class="Con3Text">
-          <h3 style="font-size: 1.33em"><strong>Кулон</strong> "Клевер"</h3>
+          <h3 style="font-size: 1.33em"><strong>{{ t("Кулон") }}</strong> <span lang="ru">"Клевер"</span></h3>
           <h4 style="font-size: 0.83em">
-            Об удаче, которую хочется носить с собой.
+            {{ t("Об удаче, которую хочется носить с собой.") }}
           </h4>
           <h4 style="font-size: 0.83em">
-            <span>{% if products['klever'].price %}{{ format_price(products['klever'].price) }} ₸{% else %}Цену уточняйте{% endif %}</span>
+            <span>{% if products['klever'].price %}{{ format_price(products['klever'].price) }} ₸{% else %}{{ t("Цену уточняйте") }}{% endif %}</span>
           </h4>
         </div>
       </a>
@@ -307,8 +291,8 @@
   </article>
   <a class="con3a con3invis" href="/product/klever" style="color: var(--black)">
     <div class="con3Btn">
-      Подробнее<span aria-hidden="true">></span> <br />
-      <span>о <strong>кулоне</strong> "Клевер"</span>
+      {{ t("Подробнее") }}<span aria-hidden="true">></span> <br />
+      <span>{{ t("о") }} <strong>{{ t("кулоне") }}</strong> <span lang="ru">"Клевер"</span></span>
     </div>
   </a>
 {% endif %}
@@ -316,12 +300,12 @@
 </section>
 <section id="con3catalogDiv">
   <a href="/shop" style="text-decoration: none">
-    <button id="con3catalog">Каталог ></button>
+    <button id="con3catalog">{{ t("Каталог >") }}</button>
   </a>
 </section>
 
 <div style="width: 100%; height: 100%; background: var(--main-bg); display: flex; justify-content: center;">
-    <h2 style="background: var(--main-bg); font-size: 1.7rem">Характеристики</h2>
+    <h2 style="background: var(--main-bg); font-size: 1.7rem">{{ t("Характеристики") }}</h2>
 </div>
 
 <section id="Contener4">
@@ -332,7 +316,7 @@
         class="con4galochka"
         style="transform: rotate(90deg); right: 2px"
         id="con4galochkaBack"
-        alt="Назад"
+        alt="{{ t("Назад") }}"
         data-icon="galochkaB.png"
       />
     </div>
@@ -342,7 +326,7 @@
         class="con4galochka"
         style="transform: rotate(-90deg); left: 2px"
         id="con4galochkaLet"
-        alt="Вперед"
+        alt="{{ t("Вперед") }}"
         data-icon="galochkaB.png"
       />
     </div>
@@ -354,7 +338,7 @@
 
 <section id="Contener5">
   <h2 style="text-align: center; font-size: 1.7rem">
-    Категории
+    {{ t("Категории") }}
   </h2>
   <div
     id="con5con"
@@ -366,7 +350,7 @@
         style="width: 400px; height: 600px; border-radius: 5px"
       />
       <p id="con5textImg">
-        <b>Не забывайте радовать&nbsp<strong>себя</strong></b>
+        <b>{{ t("Не забывайте радовать&nbsp")|safe }}<strong>{{ t("себя") }}</strong></b>
       </p>
     </section>
   </div>
@@ -374,7 +358,7 @@
 
 <section id="Contener8" aria-labelledby="custom-orders-heading">
   <div id="con8wrap">
-    <h2 id="con8title" style="font-size: 1.7rem">Хочешь сделать <strong>браслет</strong> <strong>особенным</strong>?</h2>
+    <h2 id="con8title" style="font-size: 1.7rem">{{ t("Хочешь сделать") }} <strong>{{ t("браслет") }}</strong> <strong>{{ t("особенным") }}</strong>?</h2>
     <article
       style="
         position: relative;
@@ -385,7 +369,7 @@
       "
     >
       <h3 class="con8text">
-        <strong>Уникальные заказы</strong>, которые будут только у вас и ваших близких
+        <strong>{{ t("Уникальные заказы") }}</strong>{{ t(", которые будут только у вас и ваших близких") }}
       </h3>
       <a
         href="/individual"
@@ -393,31 +377,53 @@
         data-aos="fade-up"
         data-aos-delay="200"
       >
-        <div class="con3Btn con8bth" style="color: white">Подробнее ></div>
+        <div class="con3Btn con8bth" style="color: white">{{ t("Подробнее >") }}</div>
       </a>
       <img
         class="con8imgs"
         src="/static/image/con5/img5.webp"
-        alt="Пример индивидуального заказа - гравировка на монетке"
+        alt="{{ t("Пример индивидуального заказа - гравировка на монетке") }}"
       />
     </article>
   </div>
 </section>
 
-<div class="Contener6">
-  <div id="con6wrapper"></div>
-</div>
+{% set reviews = [
+    ('Оксана', 'Супер браслетик внутри ещё пакетик со сменными верёвочками, а как шикарно оформлен на подарок если вообще шикарно.'),
+    ('Эльнура', 'Заказываю не первый раз и знаю что не последний, доверяю полностью. Красота.'),
+    ('Елена', 'Очень красиво и утонченно! Спасибо за такие качественные изделия, не первый раз беру - все на высшем уровне.'),
+    ('Мария', 'Пришло на день раньше, очень красиво упаковано, сам браслет уникальный, спасибо!'),
+    ('Екатерина', 'Прекрасное изделие и упаковка и вообще сплошной кайф) И себе и на подарок, очень рекомендую!'),
+    ('Инна', 'Все понравилось - как упаковано, как преподнесено, описание. Если честно, понравилось описание - и решила именно солнце взять родному человеку. Очень разумный посыл.'),
+    ('Алёна', 'Брала для себя, но и в подарок отличный вариант. Красиво упаковано в конверт, добавлена открытка. Само изделие как на фото. Также дополнительно были положены ниточки для браслета белого и красного цвета.'),
+    ('Александр', 'Брал на подарок жене, очень понравилось.'),
+    ('Наталия', 'Большое спасибо! Товар доставлен в срок. Очень красиво упаковано, все продуманно творчески. Приятный подарок, очень красиво.'),
+    ('Ольга', 'Браслет просто волшебный, это то о чём я мечтала. Спасибо! Рекомендую, всё быстро и с особым вниманием к клиенту.')
+] %}
+<section class="Contener6" aria-label="{{ t("Отзывы") }}">
+  <div id="con6wrapper">
+    <div class="review-group">
+      {% for name, review in reviews %}
+      <article class="con6Divs">
+        <div class="con6head">
+          <p class="con6name">{{ name }}</p>
+          <ins class="review-stars" aria-label="{{ t("5 из 5") }}">★★★★★</ins>
+        </div>
+        <div class="con6main"><p class="con6text" lang="ru">{{ review }}</p></div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
 <!-- Обработчик сообщений -->
 {% with messages =
 get_flashed_messages(with_categories=true) %} {% if messages %} {% for category,
 message in messages %}
-<div class="message-box">{{ message }}</div>
+<div class="message-box">{{ t(message) }}</div>
 {% endfor %} {% endif %} {% endwith %}
 <!-- Обработчик сообщений -->
  
 {% endblock %} {% block script %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 <script src="/static/js/index.js" defer></script>
 {% endblock %}

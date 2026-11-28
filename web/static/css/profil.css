@@ -4,8 +4,7 @@
 }
 #ProfilBody{
     position: relative;
-    width: 100vw;
-    height: calc(100% - 230px);
+    width: 100%;
     display: flex;
     flex-direction: column;
     justify-content: start;
@@ -38,7 +37,7 @@
     height: auto;
     max-width: 2000px;
     display: grid;
-    grid-template-columns: 31.5% 60%;
+    grid-template-columns: minmax(0, 31.5%) minmax(0, 60%);
     flex-direction: row;
 }
 #ProfilMenuRight{
@@ -53,10 +52,6 @@
     height: 85%;
     transform: translateY(14%);
     background-color: rgb(0, 0, 0, 0.3);
-}
-#ProfilMenuRight a{
-    text-decoration: none;
-    color: var(--black);
 }
 .ProfilMenuItem{
     display: flex;
@@ -86,8 +81,13 @@
     bottom: 0px;
     left: 0px;
 }
-.ProfilExit label{
+.ProfilExit{
+    border: 0;
+    background: transparent;
+    color: var(--black);
+    font: inherit;
     font-size: 1.6rem;
+    text-align: start;
 }
 .ProfilTitle{
     font-size: 2rem;
@@ -100,42 +100,18 @@
 }
 #ProfilMenuLeft{
     position: relative;
-    margin: 0px 30px;
-    height: auto;
+    margin: 0 clamp(12px, 2vw, 30px);
+    min-width: 0;
+    padding-bottom: 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow: auto;
-}
-#ProfilMenuLeft::-webkit-scrollbar {
-    width: 10px; /* Ширина вертикальной полосы */
-    height: 10px; /* Высота горизонтальной полосы */
-}
-/* Цвет фона полосы прокрутки */
-#ProfilMenuLeft::-webkit-scrollbar-track {
-    background: var(--main-bg); /* Цвет фона */
-}
-/* Цвет ползунка (скроллбара) */
-#ProfilMenuLeft::-webkit-scrollbar-thumb {
-    background-color: var(--add-bg); 
-    border-radius: 6px; /* Закругление углов */
-    border: 2px solid var(--main-bg); /* Полоса вокруг ползунка */
-    transition: background-color 0.2s ease-in-out;
-}
-/* Изменение цвета при наведении */
-#ProfilMenuLeft::-webkit-scrollbar-thumb:hover {
-    background-color: var(--border); 
 }
 #ProfilLeftProfil{
-    opacity: 1;
     display: flex;
     flex-direction: column;
-    position: absolute;
-    max-height: 483px;
-    overflow-y: auto;
     width: 100%;
     height: auto;
-    transition: opacity 0.5s ease-in-out;
 }
 .ProfilInfo{
     display: flex;
@@ -180,10 +156,6 @@
 
 #ProfilLeftChanchInfo{
     width: 100%;
-    opacity: 0;
-    position: absolute;
-    display: none;
-    transition: opacity 0.5s ease-in-out;
 }
 #ProfilChangeInfoDivInp{
     display: flex;
@@ -208,7 +180,7 @@
     width: 200px;
     height: 100px;
     font-size: 2rem;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: var(--kazakh-font, 'Courier New', Courier, monospace);
     background-color: #ffd0d9;
     border: none;
     transition: scale 0.2s;
@@ -243,11 +215,8 @@
 }
 
 #ProfilLeftChanchPass{
-    position: absolute;
-    opacity: 0;
-    transition: opacity 0.5s ease-in-out;
-    display: none;
     flex-direction: column;
+    display: flex;
     width: 75%;
     justify-content: center;
     align-items: center;
@@ -297,11 +266,8 @@
 
 
 #ProfilLeftAddAddress{
+    display: flex;
     width: 100%;
-    opacity: 0;
-    position: absolute;
-    display: none;
-    transition: opacity 0.5s ease-in-out;
     flex-direction: column;
 }
 #ProfilAddInps{
@@ -342,7 +308,7 @@
     width: 200px;
     height: 100px;
     font-size: 30px;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: var(--kazakh-font, 'Courier New', Courier, monospace);
     background-color: var(--add-bg);
     border: none;
     transition: scale 0.2s;
@@ -512,12 +478,6 @@
     display: flex;
     transition: color 0.5s ease-in-out, background 0.5s ease-in-out;
 }
-#ProfilLeftFavorites{
-    opacity: 0;
-    display: none;
-    transition: opacity 0.5s ease-in-out;
-    position: absolute;
-}
 .product-card{
     position: relative;
     display: flex;
@@ -556,26 +516,18 @@
     position: relative;
     margin: 10px 0px 0px 0px;
 }
-.productFotos{
-    position: absolute;
-    width: 250px;
-    aspect-ratio: 1 / 1;
-    opacity: 0;
-    display: none;
-    border-radius: 3px;
-}
 #ProfilLeftFavoritess{
     display: flex;
     flex-direction: column;
     max-width: 1000px;
-    width: 90%;
-    transition: opacity 0.5s ease-in-out;
+    width: 100%;
 }
 #prodilGridCardd{
     overflow-x: auto;
     display: flex;
     flex-direction: row;
-    gap: 20px;
+    gap: 16px;
+    padding: 4px 2px 12px;
 }
 #prodilGridCardd::-webkit-scrollbar {
     width: 10px; /* Ширина вертикальной полосы */
@@ -596,28 +548,27 @@
 #prodilGridCardd::-webkit-scrollbar-thumb:hover {
     background-color: var(--shadow); 
 }
-#prodictObertka2{
-    width: 100%;
-    height: 100%;
-    position: relative;
-    padding: 0px 15px;
+#prodictObertka2 { width: 100%; min-width: 0; }
+#prodilGridCardd .product-card {
+    flex: 0 0 min(240px, 75%);
+    min-width: 0;
+    max-height: none;
 }
-#prodictObertka2::after{
-    content: "";
-    position: absolute;
-    z-index: 100;
-    right: 0;
-    top: 0;
-    height: 100%;
-    width: 1px;
-    background-color: var(--main-bg);
-    pointer-events: none;
-    box-shadow: 0px 0px 5px 25px var(--main-bg);
-    transition: color 0.5s ease-in-out, background 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
+#prodilGridCardd .product-image {
+    display: block;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
 }
-.productImg1{
-    opacity: 1;
-    display: flex;
+#prodilGridCardd .product-link { color: var(--black); text-decoration: none; }
+#prodilGridCardd .product-title { height: auto; overflow-wrap: anywhere; }
+#ProfilTop[hidden], #ProfilMenuLeft .ProfilOb[hidden] { display: none; }
+.ProfilHeaderText { text-align: center; overflow-wrap: anywhere; }
+#ProfilProfil > .ProfilEdit { position: static; align-self: flex-end; }
+#ProfilMainInfo { overflow-wrap: anywhere; }
+.profile-data-heading { font-size: 1.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+    #ProfilMenuLeft .ProfilOb:not([hidden]) { animation: page-appear .25s ease-out; }
 }
 #productNoProduct{
     width: 100%;
@@ -631,7 +582,7 @@
 @media screen and (max-height: 920px) {
     #ProfilBody{
         position: relative;
-        width: 100vw;
+        width: 100%;
         height: auto;
         display: flex;
         justify-content: center;
@@ -712,7 +663,7 @@
     }
     #ProfilBody{
         position: relative;
-        width: 100vw;
+        width: 100%;
         height: auto;
         display: flex;
         justify-content: center;
@@ -721,7 +672,7 @@
         display: block;
     }
     #ProfilMenu{
-        grid-template-columns: 15% 85%;
+        grid-template-columns: 56px minmax(0, 1fr);
     }
     #ProfilMenuRight::before{
         display: none;
@@ -734,9 +685,6 @@
     #ProfilMenuRight{
         justify-self: center;
         width: 50px;
-    }
-    #ProfilLeftProfil{
-        width: 80%;
     }
     #ProfilMenuLeft{
         margin: 0px 15px 0px 15px;

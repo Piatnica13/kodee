@@ -25,21 +25,21 @@
     const oneText = value('side-one'), twoText = value('side-two'), symbol = value('symbol');
     const idea = value('other-idea');
     if (isCoin ? !(oneText || (two && twoText) || symbol) : !idea) {
-      error.textContent = isCoin ? 'Напиши текст или опиши символ, рисунок либо пожелания.' : 'Расскажи немного о своей идее.';
+      error.textContent = isCoin ? siteText('Напиши текст или опиши символ, рисунок либо пожелания.') : siteText('Расскажи немного о своей идее.');
       error.hidden = false;
       (isCoin ? document.getElementById('side-one') : document.getElementById('other-idea')).focus();
       return;
     }
     const lines = [];
     if (isCoin) {
-      lines.push('Здравствуйте! Хочу заказать гравировку на монетке.', `Гравировка: ${two ? 'с двух сторон' : 'с одной стороны'}`);
-      if (oneText) lines.push(`Первая сторона: ${oneText}`);
-      if (two && twoText) lines.push(`Вторая сторона: ${twoText}`);
-      if (symbol) lines.push(`Пожелания: ${symbol}`);
-      if (value('example-choice')) lines.push(`Понравившийся пример: ${value('example-choice')}`);
+      lines.push(siteText('Здравствуйте! Хочу заказать гравировку на монетке.'), `${siteText('Гравировка:')} ${siteText(two ? 'с двух сторон' : 'с одной стороны')}`);
+      if (oneText) lines.push(`${siteText('Первая сторона:')} ${oneText}`);
+      if (two && twoText) lines.push(`${siteText('Вторая сторона:')} ${twoText}`);
+      if (symbol) lines.push(`${siteText('Пожелания:')} ${symbol}`);
+      if (value('example-choice')) lines.push(`${siteText('Понравившийся пример:')} ${value('example-choice')}`);
     } else {
-      lines.push('Здравствуйте! Хочу обсудить индивидуальное украшение.', `Идея: ${idea}`);
-      if (value('other-wishes')) lines.push(`Пожелания: ${value('other-wishes')}`);
+      lines.push(siteText('Здравствуйте! Хочу обсудить индивидуальное украшение.'), `${siteText('Идея:')} ${idea}`);
+      if (value('other-wishes')) lines.push(`${siteText('Пожелания:')} ${value('other-wishes')}`);
     }
     const chat = new URL(form.dataset.whatsappUrl);
     chat.searchParams.set('text', lines.join('\n'));

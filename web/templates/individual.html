@@ -1,99 +1,98 @@
 {% extends "base.html" %} {% block title%}
-<title>Индивидуальная гравировка и украшения на заказ — KoDee Desire</title>
+<title>{{ t("Индивидуальная гравировка и украшения на заказ — KoDee Desire") }}</title>
 {% endblock %} {% block style %}
 <link rel="stylesheet" href="/static/css/individual.css" />
 {% endblock style %} {% block body %}
 <div class="div100px"></div>
 <div id="bodyIndiv">
   <div id="indivTitle">
-    <h1>Индивидуальная гравировка и украшения на заказ</h1>
-    <h2>Имя, дата, фраза или рисунок на монетке. Украшение по вашей идее.</h2>
+    <h1>{{ t("Индивидуальная гравировка и украшения на заказ") }}</h1>
+    <h2>{{ t("Имя, дата, фраза или рисунок на монетке. Украшение по вашей идее.") }}</h2>
   </div>
   <div id="indiv1">
     <section class="indiv1Divs" aria-labelledby="individual-coin-title">
       <div class="indiv1divText">
-        <h3 id="individual-coin-title">Маленькая монета — большая история.</h3>
-        <p>Гравируем дату, слово, фразу, имя или рисунок, которые значат что-то только для тебя. Персональное украшение сохранит важные слова рядом и напомнит об особенном моменте.</p>
+        <h3 id="individual-coin-title">{{ t("Маленькая монета — большая история.") }}</h3>
+        <p>{{ t("Гравируем дату, слово, фразу, имя или рисунок, которые значат что-то только для тебя. Персональное украшение сохранит важные слова рядом и напомнит об особенном моменте.") }}</p>
       </div>
       <div class="individual-photo">
-        <img src="/static/image/con5/img5.webp" alt="Гравировка на монетке" />
+        <img src="/static/image/con5/img5.webp" alt="{{ t("Гравировка на монетке") }}" />
       </div>
     </section>
     <section class="indiv1Divs individual-photo-first" aria-labelledby="individual-bracelets-title">
       <div class="individual-photo">
-        <img src="/static/image/body/obedinenie.webp" alt="Объединение браслетов" />
+        <img src="/static/image/body/obedinenie.webp" alt="{{ t("Объединение браслетов") }}" />
       </div>
       <div class="indiv1divText">
-        <h3 id="individual-bracelets-title">Браслеты с историей не всегда должны быть порознь.</h3>
-        <p>Мы объединяем два (или более) браслета в один: смысл, стиль и энергия прошлых украшений — теперь в новом воплощении.</p>
+        <h3 id="individual-bracelets-title">{{ t("Браслеты с историей не всегда должны быть порознь.") }}</h3>
+        <p>{{ t("Мы объединяем два (или более) браслета в один: смысл, стиль и энергия прошлых украшений — теперь в новом воплощении.") }}</p>
       </div>
     </section>
     <section class="indiv1Divs" aria-labelledby="individual-custom-title">
       <div class="indiv1divText">
-        <h3 id="individual-custom-title">Хочешь браслет по своей идее?</h3>
-        <p>Расскажи о задумке — обсудим форму, материал и следующий шаг.</p>
+        <h3 id="individual-custom-title">{{ t("Хочешь браслет по своей идее?") }}</h3>
+        <p>{{ t("Расскажи о задумке — обсудим форму, материал и следующий шаг.") }}</p>
       </div>
       <div class="individual-photo">
-        <img src="/static/image/con5/img3.webp" alt="Индивидуальный заказ" />
+        <img src="/static/image/con5/img3.webp" alt="{{ t("Индивидуальный заказ") }}" />
       </div>
     </section>
   </div>
 
   <section class="individual-ideas" id="examples" aria-labelledby="examples-title">
-    <p class="individual-eyebrow">Идеи для твоей истории</p>
-    <h2 id="examples-title">Примеры и идеи гравировки</h2>
-    <p>Карточки с пометкой «Будущий пример» ждут фотографий. Выбирай направление для вдохновения — детали обсудим вместе.</p>
-    <div class="examples-gallery" aria-label="Направления для гравировки">
-      <div class="examples-track" tabindex="0" aria-label="Примеры гравировки">
+    <p class="individual-eyebrow">{{ t("Идеи для твоей истории") }}</p>
+    <h2 id="examples-title">{{ t("Примеры и идеи гравировки") }}</h2>
+    <p>{{ t("Карточки с пометкой «Будущий пример» ждут фотографий. Выбирай направление для вдохновения — детали обсудим вместе.") }}</p>
+    <div class="examples-gallery" aria-label="{{ t("Направления для гравировки") }}">
+      <div class="examples-track" tabindex="0" aria-label="{{ t("Примеры гравировки") }}">
         {% for example in engraving_examples %}
-        <article class="example-card" data-title="{{ example.title }}">
+        <article class="example-card" data-title="{{ t(example.title) }}">
           <div class="example-image">
-            <div class="example-placeholder"{% if example.image %} aria-hidden="true"{% endif %}><span class="example-disc" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span><span>Будущий пример</span></div>
-            {% if example.image %}<button type="button" class="example-zoom" aria-label="Увеличить: {{ example.alt }}"><img src="{{ url_for('static', filename=example.image) }}" alt="{{ example.alt }}" loading="lazy" /></button>{% endif %}
+            <div class="example-placeholder"{% if example.image %} aria-hidden="true"{% endif %}><span class="example-disc" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span><span>{{ t("Будущий пример") }}</span></div>
+            {% if example.image %}<button type="button" class="example-zoom" aria-label="{{ t('Увеличить:') }} {{ t(example.alt) }}"><img src="{{ url_for('static', filename=example.image) }}" alt="{{ t(example.alt) }}" loading="lazy" /></button>{% endif %}
           </div>
-          <h3>{{ example.title }}</h3><p>{{ example.caption }}</p>
+          <h3>{{ t(example.title) }}</h3><p>{{ t(example.caption) }}</p>
         </article>
         {% endfor %}
       </div>
       <div class="gallery-controls" hidden>
-        <div><button type="button" class="gallery-prev" aria-label="Предыдущий пример">‹</button><button type="button" class="gallery-next" aria-label="Следующий пример">›</button></div>
+        <button type="button" class="gallery-prev" aria-label="{{ t('Предыдущий пример') }}">‹</button>
         <span class="gallery-position" aria-live="polite"></span>
-        <button type="button" class="gallery-pause">Остановить</button>
+        <button type="button" class="gallery-next" aria-label="{{ t('Следующий пример') }}">›</button>
       </div>
     </div>
   </section>
 
   <section class="coin-options" aria-labelledby="coin-options-title">
-    <p class="individual-eyebrow">Одна история — две стороны</p>
-    <h2 id="coin-options-title">Выбери свою монетку</h2>
-    <p>На одной стороне можно сохранить одну идею. Две стороны дают место для двух связанных деталей — их расположение обсудим вместе.</p>
+    <h2 id="coin-options-title">{{ t("Выбери свою монетку") }}</h2>
+    <p>{{ t("На одной стороне можно сохранить одну идею. Две стороны дают место для двух связанных деталей — их расположение обсудим вместе.") }}</p>
     <div class="coin-links">{% for coin in coins %}<a href="{{ url_for('web.product', slug=coin.slug) }}"><span>{{ product_display_name(coin) }}</span><strong>{{ format_price(coin.price) }} ₸</strong></a>{% endfor %}</div>
-    <a href="{{ url_for('web.category', category='Монеточка') }}">Сравнить монетки для гравировки</a>
+    <a href="{{ url_for('web.category', category='Монеточка') }}">{{ t("Сравнить монетки для гравировки") }}</a>
   </section>
   <section class="request-section" id="request" aria-labelledby="request-title">
-    <p class="individual-eyebrow">Создадим вместе</p>
-    <h2 id="request-title">Расскажи о своей идее</h2>
-    <p>Поделись тем, что уже придумано. Остальное обсудим в переписке.</p>
+    <p class="individual-eyebrow">{{ t("Создадим вместе") }}</p>
+    <h2 id="request-title">{{ t("Расскажи о своей идее") }}</h2>
+    <p>{{ t("Поделись тем, что уже придумано. Остальное обсудим в переписке.") }}</p>
     <form id="individual-request" data-whatsapp-url="https://wa.me/77003360024" novalidate>
-      <fieldset><legend>Что ты хочешь создать?</legend>
-        <div class="request-choices"><label><input type="radio" name="kind" value="coin" checked> Гравировка на монетке</label><label><input type="radio" name="kind" value="other"> Другое украшение</label></div>
+      <fieldset><legend>{{ t("Что ты хочешь создать?") }}</legend>
+        <div class="request-choices"><label><input type="radio" name="kind" value="coin" checked> {{ t("Гравировка на монетке") }}</label><label><input type="radio" name="kind" value="other"> {{ t("Другое украшение") }}</label></div>
       </fieldset>
       <div id="coin-fields">
-        <fieldset><legend>Сколько сторон?</legend><div class="request-choices"><label><input type="radio" name="side" value="one" checked> Одна сторона</label><label><input type="radio" name="side" value="two"> Две стороны</label></div></fieldset>
-        <label for="side-one">Текст на первой стороне <span>необязательно</span></label><textarea id="side-one" rows="3"></textarea>
-        <div id="side-two-field" hidden><label for="side-two">Текст на второй стороне <span>необязательно</span></label><textarea id="side-two" rows="3"></textarea></div>
-        <label for="symbol">Символ, рисунок или пожелания к расположению <span>необязательно</span></label><textarea id="symbol" rows="3"></textarea>
-        <label for="example-choice">Понравившийся пример <span>необязательно</span></label><select id="example-choice"><option value="">Не выбран</option>{% for example in engraving_examples %}<option value="{{ example.title }}">{{ example.title }}</option>{% endfor %}</select>
-        <p class="request-hint">Можно описать только символ или рисунок. Размещение длинного текста согласуем при обсуждении.</p>
+        <fieldset><legend>{{ t("Сколько сторон?") }}</legend><div class="request-choices"><label><input type="radio" name="side" value="one" checked> {{ t("Одна сторона") }}</label><label><input type="radio" name="side" value="two"> {{ t("Две стороны") }}</label></div></fieldset>
+        <label for="side-one">{{ t("Текст на первой стороне") }} <span>{{ t("необязательно") }}</span></label><textarea id="side-one" rows="3"></textarea>
+        <div id="side-two-field" hidden><label for="side-two">{{ t("Текст на второй стороне") }} <span>{{ t("необязательно") }}</span></label><textarea id="side-two" rows="3"></textarea></div>
+        <label for="symbol">{{ t("Символ, рисунок или пожелания к расположению") }} <span>{{ t("необязательно") }}</span></label><textarea id="symbol" rows="3"></textarea>
+        <label for="example-choice">{{ t("Понравившийся пример") }} <span>{{ t("необязательно") }}</span></label><select id="example-choice"><option value="">{{ t("Не выбран") }}</option>{% for example in engraving_examples %}<option value="{{ t(example.title) }}">{{ t(example.title) }}</option>{% endfor %}</select>
+        <p class="request-hint">{{ t("Можно описать только символ или рисунок. Размещение длинного текста согласуем при обсуждении.") }}</p>
       </div>
-      <div id="other-fields" hidden><label for="other-idea">Описание идеи</label><textarea id="other-idea" rows="4"></textarea><label for="other-wishes">Дополнительные пожелания <span>необязательно</span></label><textarea id="other-wishes" rows="3"></textarea></div>
+      <div id="other-fields" hidden><label for="other-idea">{{ t("Описание идеи") }}</label><textarea id="other-idea" rows="4"></textarea><label for="other-wishes">{{ t("Дополнительные пожелания") }} <span>{{ t("необязательно") }}</span></label><textarea id="other-wishes" rows="3"></textarea></div>
       <p class="request-error" id="request-error" role="alert" hidden></p>
-      <button type="submit" class="request-submit" disabled>Обсудить заказ в WhatsApp</button>
-      <p class="request-hint">Откроется WhatsApp с черновиком сообщения. Ты сможешь отправить его самостоятельно.</p>
-      <noscript><p>Для подготовки текста включи JavaScript или <a href="https://wa.me/77003360024" target="_blank" rel="noopener noreferrer">напиши нам в WhatsApp</a>.</p></noscript>
+      <button type="submit" class="request-submit" disabled>{{ t("Обсудить заказ в WhatsApp") }}</button>
+      <p class="request-hint">{{ t("Откроется WhatsApp с черновиком сообщения. Ты сможешь отправить его самостоятельно.") }}</p>
+      <noscript><p>{{ t("Для подготовки текста включи JavaScript или") }} <a href="https://wa.me/77003360024" target="_blank" rel="noopener noreferrer">{{ t("напиши нам в WhatsApp") }}</a>.</p></noscript>
     </form>
   </section>
-  <dialog id="example-dialog" aria-label="Увеличенный пример гравировки"><button type="button" class="example-dialog-close" aria-label="Закрыть">✕</button><img alt="" /></dialog>
+  <dialog id="example-dialog" aria-label="{{ t("Увеличенный пример гравировки") }}"><button type="button" class="example-dialog-close" aria-label="{{ t("Закрыть") }}">✕</button><img alt="" /></dialog>
 </div>
 {% endblock body %} {% block script %}
 <script src="/static/js/individual-intro.js" defer></script>

@@ -26,7 +26,8 @@ function fadePage() {
         pendingNavigation = setTimeout(() => window.location.assign(destination.href), 500);
     });
 
-    window.addEventListener('pageshow', () => {
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
         clearTimeout(pendingNavigation);
         pendingNavigation = undefined;
         document.body.classList.remove('page-leaving');

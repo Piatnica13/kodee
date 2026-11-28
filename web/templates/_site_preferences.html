@@ -1,0 +1,11 @@
+<div class="site-preferences">
+  {% set other_language = 'ru' if site_language == 'kk' else 'kk' %}
+  <a class="site-preference" href="{{ language_url(other_language) }}" lang="{{ other_language }}"
+     hreflang="{{ other_language }}" aria-label="{{ 'По-русски' if site_language == 'kk' else 'Қазақша' }}"
+     title="{{ 'По-русски' if site_language == 'kk' else 'Қазақша' }}">{{ 'RU' if site_language == 'kk' else 'ҚАЗ' }}</a>
+  <button class="site-preference" id="switchTheme" type="button" aria-pressed="false"
+          aria-label="{{ t('Темная тема') }}" title="{{ t('Темная тема') }}" hidden>
+    <img class="theme-moon" src="/static/icon/white/moon.png" alt="" width="18" height="18">
+    <img class="theme-sun" src="/static/icon/white/sun.png" alt="" width="18" height="18">
+  </button>
+</div>

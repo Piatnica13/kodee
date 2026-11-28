@@ -1,19 +1,22 @@
 {% extends "baseAll.html" %} {% block titlee %} {% block style %} {% endblock %}
 <link
   href="https://unpkg.com/aos@2.3.1/dist/aos.css"
+  integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9"
+  crossorigin="anonymous"
   media="all"
   rel="stylesheet"
 />
 <link rel="stylesheet" href="/static/css/base.css" media="all" />
 <link rel="stylesheet" href="/static/css/menu.css" media="all" />
 <link rel="stylesheet" href="/static/css/footer.css" media="all" />
+<noscript><style>#MenuFixed { transform: none; }</style></noscript>
 {% block title %} {% endblock %} {% endblock %} {% block bodyy %}
 
 <header>
   <nav>
     <div id="MenuFixed">
-      <div id="PodBody" aria-label="Main menu">
-        <section id="contenerMenu" aria-label="Pc menu">
+      <div id="PodBody" aria-label="{{ t('Основное меню') }}">
+        <section id="contenerMenu" aria-label="{{ t('Меню для компьютера') }}">
           <div id="rihgt">
             <div id="menu" class="flex-item">
               <div class="container nav-container">
@@ -22,14 +25,18 @@
                   type="checkbox"
                   name=""
                   id="checkboxMain"
+                  aria-label="{{ t("Меню") }}"
+                  aria-controls="PodMenuPh PodMenu"
+                  aria-expanded="false"
                 />
-                <div class="hamburger-lines" aria-label="Close menu">
+                <div class="hamburger-lines" aria-hidden="true">
                   <span class="line line1" id="line1"></span>
                   <span class="line line2" id="line2"></span>
                   <span class="line line3" id="line3"></span>
                 </div>
               </div>
             </div>
+            {% include "_site_preferences.html" %}
             <div id="number" class="flex-item hi">
               <a style="cursor: pointer" id="num">700 336 00 24</a>
             </div>
@@ -37,7 +44,7 @@
               <input type="checkbox" id="checkboxx" />
               <img
                 src="/static/icon/black/galochka.png"
-                alt="Phone Icon"
+                alt="{{ t('Телефон') }}"
                 class="img"
                 id="strelka"
                 data-icon="galochka.png"
@@ -48,35 +55,36 @@
             <a href="/">
               <img
                 data-icon="logo.png"
-                src="/static/icon/white/logo.png"
+                src="/static/icon/black/logo.png"
                 alt="Kodee_Desire"
                 id="logo"
               />
             </a>
           </div>
           <div id="left">
-            <div id="poisk" class="flex-item">
+            <button id="poisk" class="flex-item" type="button" aria-label="{{ t("Поиск") }}"
+                    aria-controls="menuPlaseForPoiskk PodMenu" aria-expanded="false">
               <img
                 src="/static/icon/black/poisk.png"
-                alt="Search Icon"
+                alt=""
                 class="img"
                 data-icon="poisk.png"
               />
-            </div>
-            <div id="izbranoe" class="flex-item">
+            </button>
+            <a id="izbranoe" class="flex-item" href="{{ url_for('web.profil', tab='favorites') }}">
               <img
                 src="/static/icon/black/like.png"
-                alt="Favorite Icon"
+                alt="{{ t('Избранное') }}"
                 class="img"
                 id="sumka"
                 data-icon="like.png"
               />
-            </div>
+            </a>
             <div id="profil" class="flex-item">
               <a href="/profil">
                 <img
                   src="/static/icon/black/profil.png"
-                  alt="Profile Icon"
+                  alt="{{ t('Профиль') }}"
                   class="img hi"
                   data-icon="profil.png"
                 />
@@ -86,7 +94,7 @@
               <a href="/basket"
                 ><img
                   src="/static/icon/black/sumka.png"
-                  alt="Purchases Icon"
+                  alt="{{ t('Корзина') }}"
                   class="img hi"
                   data-icon="sumka.png"
               /></a>
@@ -99,18 +107,18 @@
             <article id="imgPhone">
               <img
                 src="/static/icon/black/phone.png"
-                alt="Phone"
+                alt="{{ t('Телефон') }}"
                 class="imgPh"
                 data-icon="phone.png"
               />
             </article>
             <article id="infoNum">
               <a href="tel:87003360024" id="Podnum">8 700 336 00 24</a>
-              <p id="NumPhone">Номер телефона</p>
+              <p id="NumPhone">{{ t("Номер телефона") }}</p>
             </article>
           </div>
         </aside>
-        <section id="PodMenu" aria-label="Ph menu">
+        <section id="PodMenu" aria-label="Ph menu" inert>
           <article id="PodLeft">
             <ul id="spisokUl">
               <li>
@@ -123,11 +131,11 @@
                         class="Podimg"
                         data-icon="products.png"
                       />
-                      <p class="PodText">Каталог</p>
+                      <p class="PodText">{{ t("Каталог") }}</p>
                     </div>
                     <img
                       src="/static/icon/black/galochka.png"
-                      alt="Phone Icon"
+                      alt="{{ t('Телефон') }}"
                       class="Gimg"
                       data-icon="galochka.png"
                     />
@@ -145,11 +153,11 @@
                         class="Podimg"
                         data-icon="Instagram.png"
                       />
-                      <p class="PodText">Контакты</p>
+                      <p class="PodText">{{ t("Контакты") }}</p>
                     </div>
                     <img
                       src="/static/icon/black/galochka.png"
-                      alt="Открыть"
+                      alt="{{ t("Открыть") }}"
                       class="Gimg"
                       data-icon="galochka.png"
                     />
@@ -162,56 +170,55 @@
             <form role="search" id="menuPlaseForPoisk">
               <img
                 src="/static/icon/black/poisk.png"
-                alt="Изображения Поиска"
-                id="menuPoiskImg"
+                alt="{{ t("Изображения Поиска") }}"
+                id="menuPoiskImg" data-icon="poisk.png"
               />
-              <input type="text" id="menuPoisk" />
+              <input type="text" id="menuPoisk" aria-label="{{ t("Поиск по каталогу") }}" placeholder="{{ t("Поиск по каталогу") }}" />
               <div id="menuPlaseForResult"></div>
             </form>
             <article id="PodRBraslets" class="PodRDivs">
               <div class="PodRTexts">
                 <p>
-                  Браслеты Kodee – это не только украшения. Это ваше настроение,
-                  чувства и истории, которые вы будете рассказывать миру именно
-                  сегодня.
+                  {{ t("Браслеты Kodee – это не только украшения. Это ваше настроение,\n                  чувства и истории, которые вы будете рассказывать миру именно\n                  сегодня.") }}
                 </p>
               </div>
             </article>
             <article id="PodRInstagram" class="PodRDivs">
               <div class="PodRTexts">
-                <p>Instagram, номер телефона</p>
+                <p>{{ t("Instagram, номер телефона") }}</p>
               </div>
             </article>
           </article>
         </section>
-        <nav id="PodMenuPh">
-          <div style="flex-shrink: 0" id="menuHeightPh"></div>
-          <ul style="padding: 0">
-            <li class="PodTextDiv">
-              <a href="/" class="PodTextPh">Главная</a>
-            </li>
-            <li class="PodTextDiv">
-              <a href="/shop" class="PodTextPh">Каталог</a>
-            </li>
-            <li class="PodTextDiv">
-              <a href="/profil" class="PodTextPh">Профиль</a>
-            </li>
-            <li class="ProdTextDiv">
-              <a href="/basket" class="PodTextPh">Корзина</a>
-            </li>
-            <li class="PodTextDiv">
-              <a href="/contact" class="PodTextPh">Контакты</a>
-            </li>
+        <nav id="PodMenuPh" aria-label="{{ t('Основное меню') }}" inert>
+          <div class="mobile-menu-preferences"></div>
+          {% set mobile_links = [
+            (url_for('web.index'), 'Главная', 'KD.png'),
+            (url_for('web.shop'), 'Каталог', 'products.png'),
+            (url_for('web.individual_order'), 'Индивидуальный заказ', 'pen.png'),
+            (url_for('web.profil', tab='favorites'), 'Избранное', 'like.png'),
+            (url_for('web.profil'), 'Профиль', 'profil.png'),
+            (url_for('web.basket'), 'Корзина', 'sumka.png'),
+            (url_for('web.help', theme='primary'), 'О нас / Справка', 'question.png'),
+            (url_for('web.contact'), 'Контакты', 'phone.png')
+          ] %}
+          <ul class="mobile-menu-links">
+            {% for href, label, icon in mobile_links %}
+            <li><a href="{{ href }}">
+              <img src="/static/icon/black/{{ icon }}" data-icon="{{ icon }}" alt="" width="22" height="22">
+              <span>{{ t(label) }}</span>
+            </a></li>
+            {% endfor %}
           </ul>
         </nav>
         <section id="PodPoiskPh">
-          <div id="menuPlaseForPoiskk">
+          <div id="menuPlaseForPoiskk" role="search" inert>
             <img
               src="/static/icon/black/poisk.png"
-              alt="Поиск"
-              id="menuPoiskImgg"
+              alt="{{ t("Поиск") }}"
+              id="menuPoiskImgg" data-icon="poisk.png"
             />
-            <input type="text" id="menuPoiskk" />
+            <input type="text" id="menuPoiskk" aria-label="{{ t("Поиск по каталогу") }}" placeholder="{{ t("Поиск по каталогу") }}" />
             <div id="menuPlaseForResultt"></div>
           </div>
         </section>
@@ -238,7 +245,7 @@
       >
         <img
           data-icon="logo.png"
-          src="/static/icon/white/logo.png"
+          src="/static/icon/black/logo.png"
           alt="KoDee Desire"
           class="ConLastLogo"
           itemprop="url"
@@ -303,9 +310,9 @@
     <div class="FuterBlocks FuterLineBord" id="FuterPodNavig">
       <div class="FuterMarginAuto">
         <div id="FooterDivImg">
-          <span class="footer-navigation-title">Навигация</span>
+          <span class="footer-navigation-title">{{ t("Навигация") }}</span>
           <button type="button" class="footer-navigation-toggle" aria-expanded="true" aria-controls="FuterPodListBlockNavig">
-            <span>Навигация</span>
+            <span>{{ t("Навигация") }}</span>
           <img
             src="/static/icon/black/galochka.png"
             data-icon="galochka.png"
@@ -315,19 +322,19 @@
           </button>
         </div>
         <nav class="FuterPodListBlocks LeftNa50px" id="FuterPodListBlockNavig">
-          <a href="/">Главная страница</a>
-          <a href="/shop">Каталог</a>
-          <a href="/profil">Профиль</a>
-          <a href="/login">Вход</a>
-          <a href="/contact">Контакты</a>
-          <a href="{{ url_for('web.privacy') }}">Конфиденциальность</a>
-          <a href="/help/primary">О нас / Справка</a>
+          <a href="/">{{ t("Главная страница") }}</a>
+          <a href="/shop">{{ t("Каталог") }}</a>
+          <a href="/profil">{{ t("Профиль") }}</a>
+          <a href="/login">{{ t("Вход") }}</a>
+          <a href="/contact">{{ t("Контакты") }}</a>
+          <a href="{{ url_for('web.privacy') }}">{{ t("Конфиденциальность") }}</a>
+          <a href="/help/primary">{{ t("О нас / Справка") }}</a>
         </nav>
       </div>
     </div>
   </div>
   <span style="position: absolute; bottom: 0px; right: 0px; font-size: 0.75rem"
-    >© KoDee Desire. Все права защищены.</span
+    >{{ t("© KoDee Desire. Все права защищены.") }}</span
   >
   <div
     id="FooterOtherSpace"
@@ -347,6 +354,6 @@
 
 <script src="/static/js/menu.js" defer></script>
 <script src="/static/js/footer.js" defer></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script id="aos-script" src="https://unpkg.com/aos@2.3.1/dist/aos.js" integrity="sha384-wziAfh6b/qT+3LrqebF9WeK4+J5sehS6FA10J1t3a866kJ/fvU5UwofWnQyzLtwu" crossorigin="anonymous"{% if request.endpoint == 'web.index' %} async{% endif %}></script>
 <script src="/static/js/base.js" defer></script>
 {% block script %} {% endblock %} {% endblock %}
