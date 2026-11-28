@@ -87,6 +87,8 @@ backups/
 *.pfx
 *.crt
 *.sql
+!/db/migrations/printtags_stock.sql
+!/db/migrations/printtags_items.sql
 *.sql.gz
 *.dump
 *.backup

@@ -11,9 +11,10 @@ def show_menu(ctx, role, chat_id, message_id=None):
         'state': "waitSelected"
     })
 
+    text = "Выберите действие или отправьте номер браслета для продажи, например 022-031254."
     if message_id:
         ctx.bot.edit_message_text(
-            text="Выберите действие:",
+            text=text,
             chat_id=chat_id,
             message_id=message_id,
             reply_markup=ctx.markup.menu(role)
@@ -21,6 +22,6 @@ def show_menu(ctx, role, chat_id, message_id=None):
     else:
         ctx.bot.send_message(
             chat_id=chat_id,
-            text="Выберите действие:",
+            text=text,
             reply_markup=ctx.markup.menu(role)
         )

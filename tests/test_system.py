@@ -11,6 +11,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace as NS
 from unittest.mock import Mock, patch
+from uuid import uuid4
 
 from PIL import Image
 from sqlalchemy.exc import IntegrityError
@@ -18,7 +19,7 @@ from sqlalchemy.engine import make_url
 from telebot import types
 
 from __init__ import create_app
-from db.models import db, User, Product, Product_image, Sale, Certificate, BotState
+from db.models import db, User, Product, Product_image, Sale, Certificate, BotState, PrintTagsBatch, PrintTagsItem, PrintTagsReceipt
 from db.maintenance import upgrade_schema
 from web.app.services.user import UserService
 from bot.services.handlers.callbacks.change_count import _change_product_count_core
@@ -347,6 +348,36 @@ class SystemTests(unittest.TestCase):
         self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
         self.update(self.callback('role:admin'))
         self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
+
+    def test_bot_sells_registered_number_once(self):
+        batch_id = uuid4()
+        serial = "022-031254"
+        self.product.silver = 1
+        db.session.add(PrintTagsBatch(id=batch_id, payload={}))
+        db.session.flush()
+        db.session.add(PrintTagsItem(serial=serial, batch_id=batch_id,
+                                     product_id=self.product.id, material="silver"))
+        db.session.commit()
+
+        self.update(self.message(serial))
+        self.assertIn("ещё не оприходован", self.bot.send_message.call_args.args[1])
+        self.assertEqual(Sale.query.count(), 0)
+        db.session.add(PrintTagsReceipt(batch_id=batch_id))
+        db.session.commit()
+
+        ctx = NS(db=db, markup=NS(change_count_product=lambda: None))
+        with self.assertRaises(ValueError):
+            _change_product_count_core(ctx, self.product.id, "silver", -1)
+        self.update(self.message(serial))
+        self.assertIn("Остаток этого материала: 0", self.bot.send_message.call_args.args[1])
+        self.update(self.message(serial))
+        self.assertIn("уже продан", self.bot.send_message.call_args.args[1])
+        sale = Sale.query.one()
+        self.assertEqual((sale.material, sale.quantity), ("silver", 1))
+        item = db.session.get(PrintTagsItem, serial, populate_existing=True)
+        self.assertEqual(item.sale_id, sale.id)
+        self.assertIsNotNone(item.sold_at)
+        self.assertEqual((self.product.gold, self.product.silver), (5, 0))
 
     def test_stock_transaction_and_nonnegative_constraint(self):
         ctx=NS(db=db, markup=NS(change_count_product=lambda:None))

@@ -5,6 +5,7 @@ from .handlers.callbacks.menu import menu
 from .handlers.callbacks.change_count import count, count_msg
 from .handlers.callbacks.catalog import callback_catalog
 from .handlers.messages.actions import action_with_product, change_product, add_product_field, add_product_images, hide_product, deposit_actions, add_exclusive, action_certificate
+from .handlers.messages.serial_sale import SERIAL_PATTERN, sell_by_serial
 from telebot.apihelper import ApiTelegramException
 
 from .handlers.utils import incorrect_input
@@ -67,6 +68,9 @@ class BotService:
         if not allowed(msg):
             return
         state = self.ctx.fsm.get(msg.chat.id)
+        serial = msg.text.strip()
+        if (not state or state["state"] in {"waitSelected", "waitProduct", "waitCount"}) and SERIAL_PATTERN.fullmatch(serial):
+            return sell_by_serial(self.ctx, msg, serial)
 
         if not state:
             incorrect_input(ctx=self.ctx, msg=msg)

@@ -601,3 +601,11 @@ node --check web/static/js/product.js
 - [Authlib: Flask OAuth/OIDC](https://docs.authlib.org/en/latest/oauth2/client/web/flask.html)
 - [Google: OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
 - [Telegram: setWebhook](https://core.telegram.org/bots/api#setwebhook)
+
+
+Для продажи по номеру после создания таблиц партий и приходов примените
+`db/migrations/printtags_items.sql` и обновите код бота и сайта печати.
+Миграция создаёт реестр номеров `printtags_item` и индексы. Существующие
+остатки и продажи сохраняются. Бот проводит продажу, списание одного
+изделия и отметку о продаже номера одной транзакцией. После обновления
+роль проверки может получить `SELECT` на `printtags_item` отдельно.

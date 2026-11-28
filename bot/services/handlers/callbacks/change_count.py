@@ -61,19 +61,28 @@ def count_msg(ctx, msg):
 
 
 def _change_product_count_core(ctx, product_id, material, amount):
-    from sqlalchemy import update
-    from db.models import Product
+    from sqlalchemy import func, select, update
+    from db.models import PrintTagsItem, PrintTagsReceipt, Product
     from web.app.validation import STOCK_FIELDS, positive_id
     if material not in STOCK_FIELDS or type(amount) is not int or not -1000000 <= amount <= 1000000 or amount == 0:
         raise ValueError('Недопустимое изменение остатка')
     product_id = positive_id(product_id)
     column = getattr(Product, material)
     try:
+        minimum = 0
+        if amount < 0 and material in {"gold", "silver"}:
+            ctx.db.session.execute(select(Product.id).where(Product.id == product_id).with_for_update())
+            minimum = ctx.db.session.scalar(
+                select(func.count()).select_from(PrintTagsItem)
+                .join(PrintTagsReceipt, PrintTagsReceipt.batch_id == PrintTagsItem.batch_id)
+                .where(PrintTagsItem.product_id == product_id, PrintTagsItem.material == material,
+                       PrintTagsItem.sold_at.is_(None))
+            )
         result = ctx.db.session.execute(update(Product).where(
-            Product.id == product_id, column + amount >= 0
+            Product.id == product_id, column + amount >= minimum
         ).values({material: column + amount}).execution_options(synchronize_session=False))
         if result.rowcount != 1:
-            raise ValueError('Товар не найден или недостаточно остатка')
+            raise ValueError('Для изделий с биркой введите номер' if minimum else 'Товар не найден или недостаточно остатка')
         product = ctx.db.session.get(Product, product_id, populate_existing=True)
         if amount < 0 and material in {'gold', 'silver'}:
             add_sale(ctx, product, material, amount, product_id=product.id)

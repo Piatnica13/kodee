@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship, object_session
-from sqlalchemy import JSON, CheckConstraint, Index, func
+from sqlalchemy import JSON, CheckConstraint, Index, Uuid, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.types import BigInteger, Date
 
 from datetime import datetime, timezone
@@ -130,6 +131,38 @@ class Product(db.Model):
 
     def __repr__(self):
         return f"<{self.slug}>"
+
+class PrintTagsBatch(db.Model):
+    __tablename__ = "printtags_batch"
+
+    id = db.Column(Uuid, primary_key=True)
+    payload = db.Column(JSON().with_variant(JSONB(), "postgresql"), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, server_default=func.now())
+    confirmed_at = db.Column(db.DateTime(timezone=True))
+
+
+class PrintTagsReceipt(db.Model):
+    __tablename__ = "printtags_receipt"
+
+    batch_id = db.Column(Uuid, db.ForeignKey("printtags_batch.id"), primary_key=True)
+    received_at = db.Column(db.DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class PrintTagsItem(db.Model):
+    __tablename__ = "printtags_item"
+    __table_args__ = (
+        CheckConstraint("material IN ('gold', 'silver')", name="ck_printtags_item_material"),
+        Index("ix_printtags_item_stock", "product_id", "material", "sold_at"),
+        Index("ix_printtags_item_batch", "batch_id"),
+    )
+
+    serial = db.Column(db.String(64), primary_key=True)
+    batch_id = db.Column(Uuid, db.ForeignKey("printtags_batch.id"), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey("product.id", ondelete="SET NULL"))
+    material = db.Column(db.String(6), nullable=False)
+    sold_at = db.Column(db.DateTime(timezone=True))
+    sale_id = db.Column(db.Integer, db.ForeignKey("sale.id", ondelete="SET NULL"), unique=True)
+
 
 class Product_image(db.Model):
     __table_args__ = (
