@@ -356,6 +356,9 @@ class SystemTests(unittest.TestCase):
         self.product.metal_loss_rate = .15
         self.product.jeweler_labor_cost = 3000
         self.product.founder_labor_cost = 12000
+        placeholder = Product(name='Эксклюзив', short_name='Эксклюзив', price=0, price_chet=0, weight=0,
+                              concept='', category='', descriptions='', slug='exclusive-placeholder', G=100)
+        db.session.add(placeholder)
         db.session.commit()
         with tempfile.TemporaryDirectory() as folder, patch.dict(self.app.config, {'PRODUCT_IMAGES_DIR': folder + '/images'}):
             self.update(self.message('/start'))
@@ -369,6 +372,9 @@ class SystemTests(unittest.TestCase):
                                                self.product.id, "gold", -1)
                     self.assertEqual(Sale.query.one().price_chet, Decimal("21160.80483"))
             first, second = PriceReport.query.order_by(PriceReport.id).all()
+            self.assertIn('G100 · Эксклюзив', first.content)
+            db.session.refresh(placeholder)
+            self.assertEqual((placeholder.price, placeholder.price_chet), (0, 0))
             self.assertIn("К выплате ювелиру 21160.80483 ₸", first.content)
             self.assertNotEqual(first.content, second.content)
             self.assertEqual(len(list((Path(folder) / 'price-reports').glob('*.txt'))), 2)

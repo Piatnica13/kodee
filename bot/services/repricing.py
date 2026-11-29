@@ -13,6 +13,9 @@ from telebot import types
 from db.models import PriceReport, Product, db
 
 
+PRINT_TAG_PLACEHOLDER_G = 100
+
+
 def calculate(product, scrap):
     inputs = (product.weight, product.metal_loss_rate, product.jeweler_labor_cost,
               product.founder_labor_cost)
@@ -106,6 +109,10 @@ def recalculate(ctx, msg):
     products = Product.query.order_by(Product.id).with_for_update().all()
     if not products:
         return ctx.bot.send_message(chat, 'Каталог пуст.')
+    skipped = [product.name for product in products if product.G == PRINT_TAG_PLACEHOLDER_G]
+    products = [product for product in products if product.G != PRINT_TAG_PLACEHOLDER_G]
+    if not products:
+        return ctx.bot.send_message(chat, 'В каталоге есть только заглушка G100 для печати бирок.')
     stamp = datetime.now(timezone.utc)
     details = [f'Перерасчёт {local_time(stamp)} · лом {scrap} ₸/г']
     short = ['Краткий список']
@@ -127,7 +134,9 @@ def recalculate(ctx, msg):
                        f'К выплате ювелиру {payout.normalize():f} ₸')
         short.append(f'{product.name} — {price} ₸')
         product.price, product.price_chet = price, payout
-    short.append(f'Всего товаров: {len(products)}. Лом: {scrap} ₸/г.')
+    short.append(f'Пересчитано товаров: {len(products)}. Лом: {scrap} ₸/г.')
+    if skipped:
+        short.append('Пропущено (заглушка для печати бирок): ' + ', '.join(f'G100 · {name}' for name in skipped))
     if changes:
         short.append(f'Изменение от прежней цены: от {min(changes):+.1f}% до {max(changes):+.1f}%.')
     report = PriceReport(request_key=request_key, created_at=stamp, scrap_price=scrap, content='\n\n'.join(details) + '\n\n' + '\n'.join(short))
