@@ -117,6 +117,7 @@ def recalculate(ctx, msg):
     details = [f'Перерасчёт {local_time(stamp)} · лом {scrap} ₸/г']
     short = ['Краткий список']
     changes = []
+    unchanged = 0
     for product in products:
         try:
             raw, price, payout = calculate(product, scrap)
@@ -125,9 +126,11 @@ def recalculate(ctx, msg):
             return ctx.bot.send_message(chat, f'Перерасчёт отменён. {product.name}: {error}.')
         old = product.price
         percent_change = (Decimal(price) / old - 1) * 100 if old else None
-        if percent_change is not None:
+        if price == old:
+            unchanged += 1
+        elif percent_change is not None:
             changes.append(percent_change)
-        change = f'{percent_change:+.1f}%' if percent_change is not None else '—'
+        change = '0%' if percent_change == 0 else (f'{percent_change:+.1f}%' if percent_change is not None else '—')
         details.append(f'{product.name}\nВес {product.weight} г · потери {product.metal_loss_rate:.2%}\n'
                        f'Работа ювелира {product.jeweler_labor_cost} ₸ · основателя {product.founder_labor_cost} ₸\n'
                        f'Было {old} ₸ · расчёт {raw:.2f} ₸ · итог {price} ₸ · изменение цены {change}\n'
@@ -137,8 +140,12 @@ def recalculate(ctx, msg):
     short.append(f'Пересчитано товаров: {len(products)}. Лом: {scrap} ₸/г.')
     if skipped:
         short.append('Пропущено (заглушка для печати бирок): ' + ', '.join(f'G100 · {name}' for name in skipped))
+    if unchanged:
+        short.append(f"Товаров с прежней ценой: {unchanged}.")
     if changes:
-        short.append(f'Изменение от прежней цены: от {min(changes):+.1f}% до {max(changes):+.1f}%.')
+        low, high = min(changes), max(changes)
+        change_range = f'{low:+.1f}%' if low == high else f'от {low:+.1f}% до {high:+.1f}%'
+        short.append(f'Изменение от прежней цены: {change_range}.')
     report = PriceReport(request_key=request_key, created_at=stamp, scrap_price=scrap, content='\n\n'.join(details) + '\n\n' + '\n'.join(short))
     db.session.add(report)
     db.session.flush()

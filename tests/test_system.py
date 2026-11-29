@@ -358,7 +358,12 @@ class SystemTests(unittest.TestCase):
         self.product.founder_labor_cost = 12000
         placeholder = Product(name='Эксклюзив', short_name='Эксклюзив', price=0, price_chet=0, weight=0,
                               concept='', category='', descriptions='', slug='exclusive-placeholder', G=100)
-        db.session.add(placeholder)
+        unchanged = Product(name='Та же цена', short_name='Та же цена', price=41500, weight=.42,
+                            concept='', category='', descriptions='', slug='same-price', G=101)
+        unchanged.metal_loss_rate = .15
+        unchanged.jeweler_labor_cost = 3000
+        unchanged.founder_labor_cost = 12000
+        db.session.add_all([placeholder, unchanged])
         db.session.commit()
         with tempfile.TemporaryDirectory() as folder, patch.dict(self.app.config, {'PRODUCT_IMAGES_DIR': folder + '/images'}):
             self.update(self.message('/start'))
@@ -373,6 +378,8 @@ class SystemTests(unittest.TestCase):
                     self.assertEqual(Sale.query.one().price_chet, Decimal("21160.80483"))
             first, second = PriceReport.query.order_by(PriceReport.id).all()
             self.assertIn('G100 · Эксклюзив', first.content)
+            self.assertIn('Товаров с прежней ценой: 1.', first.content)
+            self.assertIn('Изменение от прежней цены: +41400.0%.', first.content)
             db.session.refresh(placeholder)
             self.assertEqual((placeholder.price, placeholder.price_chet), (0, 0))
             self.assertIn("К выплате ювелиру 21160.80483 ₸", first.content)
