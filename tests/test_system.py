@@ -349,35 +349,24 @@ class SystemTests(unittest.TestCase):
         self.update(self.callback('role:admin'))
         self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
 
-    def test_bot_sells_registered_number_once(self):
+    def test_tag_index_only_identifies_receipts(self):
+        self.product.G = 20
+        self.product.gold = 2
         batch_id = uuid4()
-        serial = "022-031254"
-        self.product.silver = 1
         db.session.add(PrintTagsBatch(id=batch_id, payload={}))
         db.session.flush()
-        db.session.add(PrintTagsItem(serial=serial, batch_id=batch_id,
-                                     product_id=self.product.id, material="silver"))
-        db.session.commit()
-
-        self.update(self.message(serial))
-        self.assertIn("ещё не оприходован", self.bot.send_message.call_args.args[1])
-        self.assertEqual(Sale.query.count(), 0)
         db.session.add(PrintTagsReceipt(batch_id=batch_id))
+        for serial in ('020-041253', '020-041254'):
+            db.session.add(PrintTagsItem(serial=serial, batch_id=batch_id, product_id=self.product.id, material='gold'))
         db.session.commit()
-
-        ctx = NS(db=db, markup=NS(change_count_product=lambda: None))
-        with self.assertRaises(ValueError):
-            _change_product_count_core(ctx, self.product.id, "silver", -1)
-        self.update(self.message(serial))
-        self.assertIn("Остаток этого материала: 0", self.bot.send_message.call_args.args[1])
-        self.update(self.message(serial))
-        self.assertIn("уже продан", self.bot.send_message.call_args.args[1])
-        sale = Sale.query.one()
-        self.assertEqual((sale.material, sale.quantity), ("silver", 1))
-        item = db.session.get(PrintTagsItem, serial, populate_existing=True)
-        self.assertEqual(item.sale_id, sale.id)
-        self.assertIsNotNone(item.sold_at)
-        self.assertEqual((self.product.gold, self.product.silver), (5, 0))
+        self.update(self.message('/start'))
+        self.update(self.message('020-999999'))
+        self.update(self.callback('catalog'))
+        self.update(self.message(str(self.product.id)))
+        self.update(self.callback('count:-1'))
+        self.assertEqual(Sale.query.count(), 2)
+        self.assertEqual(db.session.get(Product, self.product.id, populate_existing=True).gold, 0)
+        self.assertEqual(PrintTagsItem.query.filter_by(sold_at=None, sale_id=None).count(), 2)
 
     def test_stock_transaction_and_nonnegative_constraint(self):
         ctx=NS(db=db, markup=NS(change_count_product=lambda:None))
@@ -541,10 +530,21 @@ class SystemTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302, response.get_data(as_text=True)[-2000:])
         self.assertEqual(db.session.get(Product,self.product.id,populate_existing=True).price,250)
 
+    def test_start_menu_sells_one_by_g(self):
+        self.product.G = 22
+        self.product.gold = 2
+        db.session.commit()
+        self.update(self.message('/start'))
+        for code in ('22', 'G22', '22'):
+            self.update(self.message(code))
+        self.assertEqual(Sale.query.count(), 2)
+        self.assertEqual(self.product.gold, 0)
+        self.assertTrue(all(sale.quantity == 1 and sale.product_id == self.product.id for sale in Sale.query.all()))
+
     def test_product_wizard_images_and_delete_keep_sales_history(self):
         self.update(self.message('/start'))
         self.update(self.callback('product_action:add'))
-        for value in ('New Product', 'New', '200', '30', '1.5', 'Love', 'Кулон', 'Description', '10'):
+        for value in ('New Product', 'New', '200', '30', '1.5', 'Love', 'Кулон', 'Description', '10', '0,20', '6000', '12000'):
             self.update(self.message(value))
         with tempfile.TemporaryDirectory() as folder, patch.object(self.app, '_static_folder', folder), \
                 patch.object(self.bot, 'get_file', return_value=NS(file_size=100, file_path='file')), \
@@ -555,6 +555,8 @@ class SystemTests(unittest.TestCase):
                 payload['message']['photo'] = [{'file_id': 'file', 'file_unique_id': 'unique', 'width': 16, 'height': 16}]
                 self.assertEqual(self.update(payload).status_code, 200)
             created = Product.query.filter_by(slug='new-product').one()
+            self.assertEqual(float(created.metal_loss_rate), 0.20)
+            self.assertEqual((created.jeweler_labor_cost, created.founder_labor_cost), (6000, 12000))
             self.assertEqual(Product_image.query.filter_by(product_id=created.id).count(), 4)
         _change_product_count_core(NS(db=db, markup=NS(change_count_product=lambda:None)), self.product.id, 'gold', -1)
         self.update(self.callback('product_action:delete'))

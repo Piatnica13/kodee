@@ -6,6 +6,7 @@ import click
 from flask import current_app
 from sqlalchemy import inspect, text
 from db.models import db, User, Product, Product_image
+from db.product_costs import ensure_product_cost_columns, register_product_cost_command
 from config import validate_production_config
 
 STOCK_COLUMNS = ('gold', 'silver', 'form_gold', 'form_silver', 'price', 'price_chet', 'weight', 'G')
@@ -30,7 +31,8 @@ def upgrade_schema():
         if duplicates:
             raise click.ClickException(f'Дубликаты пользователей: {duplicates}. Разрешите конфликты перед миграцией.')
     if 'product' in tables:
-        invalid = [p.id for p in Product.query.all() if any(getattr(p, field) is not None and getattr(p, field) < 0 for field in STOCK_COLUMNS)]
+        products = db.session.query(Product.id, *(getattr(Product, field) for field in STOCK_COLUMNS))
+        invalid = [product.id for product in products if any(value is not None and value < 0 for value in product[1:])]
         if invalid:
             raise click.ClickException(f'Отрицательные значения у товаров {invalid}. Исправьте перед миграцией.')
     if 'product_image' in tables:
@@ -45,6 +47,8 @@ def upgrade_schema():
             raise click.ClickException(f'Проверьте изображения: дубликаты {duplicates}, неверные номера {invalid}')
     db.session.rollback()
     with db.engine.begin() as connection:
+        if 'product' in tables:
+            ensure_product_cost_columns(connection)
         if 'users' in tables:
             columns = {column['name'] for column in inspect(connection).get_columns('users')}
             if 'google_sub' not in columns:
@@ -81,6 +85,8 @@ def upgrade_schema():
 
 
 def register_commands(app):
+    register_product_cost_command(app)
+
     @app.cli.command('check-deploy')
     def check_deploy():
         """Check production settings, required database columns and image storage."""

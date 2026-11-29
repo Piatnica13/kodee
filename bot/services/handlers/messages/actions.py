@@ -21,7 +21,13 @@ from web.app.validation import product_value, text, positive_id
 from web.app.images import publish_images, image_directory, MAX_IMAGE_BYTES
 import os
 
-FIELDS = ["name", "short_name", "price", "price_chet", "weight", "concept", "category", "descriptions", "G", "images"]
+FIELDS = ["name", "short_name", "price", "price_chet", "weight", "concept", "category", "descriptions", "G",
+          "metal_loss_rate", "jeweler_labor_cost", "founder_labor_cost", "images"]
+COST_PROMPTS = {
+    "metal_loss_rate": "Введите долю потерь металла, например 0,15 или 0,20.",
+    "jeweler_labor_cost": "Введите оплату ювелира в тенге, например 3000 или 6000.",
+    "founder_labor_cost": "Введите оплату основателя в тенге, например 12000.",
+}
 FIELDS_EXCLUSIVE = ["name", "price", "price_chet", "descriptions"]
 
 
@@ -135,7 +141,7 @@ def add_product_field(ctx, msg):
     if next_field:
         ctx.bot.send_message(
             chat_id=msg.chat.id,
-            text=f"Введите {next_field}:"
+            text=COST_PROMPTS.get(next_field, f"Введите {next_field}:")
         )
         return
 
@@ -202,6 +208,8 @@ def create_product(ctx, msg, state):
         G=int(data["G"]),
         slug=slugify(data["name"]),
     )
+    for field in COST_PROMPTS:
+        setattr(product, field, data.get(field))
     try:
 
         ctx.db.session.add(product)

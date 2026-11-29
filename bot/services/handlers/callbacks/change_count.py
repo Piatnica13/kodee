@@ -2,6 +2,26 @@ from .product import add_sale
 from web.app.log import log_action
 
 
+def sell_one_by_g(ctx, msg, code):
+    from db.models import Product
+
+    products = Product.query.filter_by(G=code).limit(2).all() if code <= 2147483647 else []
+    if not products:
+        return ctx.bot.send_message(msg.chat.id, f"Товар с G{code} не найден.")
+    if len(products) > 1:
+        return ctx.bot.send_message(msg.chat.id, f"У нескольких товаров G{code}. Выберите товар в каталоге.")
+    material = ctx.users.get_material(msg=msg)
+    if material not in {'gold', 'silver'}:
+        return ctx.bot.send_message(msg.chat.id, "Для продажи выберите золото или серебро в карточке товара.")
+    product = products[0]
+    try:
+        _change_product_count_core(ctx, product.id, material, -1)
+    except ValueError as error:
+        return ctx.bot.send_message(msg.chat.id, str(error))
+    label = 'золото' if material == 'gold' else 'серебро'
+    ctx.bot.send_message(msg.chat.id, f"Продано 1 шт. · G{code} · {product.name} ({label}).")
+
+
 def count(ctx, call):
     material = ctx.users.get_material(call=call)
     product_id = ctx.fsm.get(call.message.chat.id)['product_id']
@@ -61,28 +81,19 @@ def count_msg(ctx, msg):
 
 
 def _change_product_count_core(ctx, product_id, material, amount):
-    from sqlalchemy import func, select, update
-    from db.models import PrintTagsItem, PrintTagsReceipt, Product
+    from sqlalchemy import update
+    from db.models import Product
     from web.app.validation import STOCK_FIELDS, positive_id
     if material not in STOCK_FIELDS or type(amount) is not int or not -1000000 <= amount <= 1000000 or amount == 0:
         raise ValueError('Недопустимое изменение остатка')
     product_id = positive_id(product_id)
     column = getattr(Product, material)
     try:
-        minimum = 0
-        if amount < 0 and material in {"gold", "silver"}:
-            ctx.db.session.execute(select(Product.id).where(Product.id == product_id).with_for_update())
-            minimum = ctx.db.session.scalar(
-                select(func.count()).select_from(PrintTagsItem)
-                .join(PrintTagsReceipt, PrintTagsReceipt.batch_id == PrintTagsItem.batch_id)
-                .where(PrintTagsItem.product_id == product_id, PrintTagsItem.material == material,
-                       PrintTagsItem.sold_at.is_(None))
-            )
         result = ctx.db.session.execute(update(Product).where(
-            Product.id == product_id, column + amount >= minimum
+            Product.id == product_id, column + amount >= 0
         ).values({material: column + amount}).execution_options(synchronize_session=False))
         if result.rowcount != 1:
-            raise ValueError('Для изделий с биркой введите номер' if minimum else 'Товар не найден или недостаточно остатка')
+            raise ValueError('Товар не найден или недостаточно остатка')
         product = ctx.db.session.get(Product, product_id, populate_existing=True)
         if amount < 0 and material in {'gold', 'silver'}:
             add_sale(ctx, product, material, amount, product_id=product.id)

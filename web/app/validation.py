@@ -1,5 +1,6 @@
 """Validation shared by web forms and bot product operations."""
 import math
+import re
 from email_validator import validate_email, EmailNotValidError
 from web.app.i18n import translate
 
@@ -38,7 +39,12 @@ STOCK_FIELDS = frozenset({'gold', 'silver', 'form_gold', 'form_silver'})
 def product_value(field, value):
     if field in PRODUCT_FIELDS:
         return text(value, field, PRODUCT_FIELDS[field])
-    if field not in {'price', 'price_chet', 'weight', 'G'}:
+    if field == 'metal_loss_rate':
+        rate = str(value).strip().replace(',', '.')
+        if not re.fullmatch(r'0(?:\.[0-9]{1,4})?', rate):
+            raise ValueError('Введите долю от 0 до 1, например 0,15')
+        return rate  # Dialog data is persisted as JSON before the product is created.
+    if field not in {'price', 'price_chet', 'weight', 'G', 'jeweler_labor_cost', 'founder_labor_cost'}:
         raise ValueError('Недопустимое поле товара')
     try:
         result = float(value) if field == 'weight' else int(value)
