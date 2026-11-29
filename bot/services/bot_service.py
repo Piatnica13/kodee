@@ -2,7 +2,7 @@ import re
 
 from ..context import BotContext
 
-from .handlers.callbacks.other import material, role, notify, deposit_actions, product_action, exclusive, deposit, certificate
+from .handlers.callbacks.other import notify, deposit_actions, product_action, exclusive, deposit, certificate
 from .handlers.callbacks.menu import menu
 from .handlers.callbacks.change_count import count, count_msg, sell_one_by_g
 from .handlers.callbacks.catalog import callback_catalog
@@ -19,8 +19,6 @@ CALLBACK_ROUTES = {
     "menu": menu,
     "catalog": callback_catalog,
     "count": count,
-    "material": material,
-    "role": role,
     "notify": notify,
     "product_action": product_action,
     "exclusive": exclusive,

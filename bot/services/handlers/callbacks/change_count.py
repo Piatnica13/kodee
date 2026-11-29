@@ -11,20 +11,16 @@ def sell_one_by_g(ctx, msg, code):
         return ctx.bot.send_message(msg.chat.id, f"Товар с G{code} не найден.")
     if len(products) > 1:
         return ctx.bot.send_message(msg.chat.id, f"У нескольких товаров G{code}. Выберите товар в каталоге.")
-    material = ctx.users.get_material(msg=msg)
-    if material not in {'gold', 'silver'}:
-        return ctx.bot.send_message(msg.chat.id, "Для продажи выберите золото или серебро в карточке товара.")
     product = products[0]
     try:
-        _change_product_count_core(ctx, product.id, material, -1)
+        _change_product_count_core(ctx, product.id, "gold", -1)
     except ValueError as error:
         return ctx.bot.send_message(msg.chat.id, str(error))
-    label = 'золото' if material == 'gold' else 'серебро'
-    ctx.bot.send_message(msg.chat.id, f"Продано 1 шт. · G{code} · {product.name} ({label}).")
+    ctx.bot.send_message(msg.chat.id, f"Продано 1 шт. · G{code} · {product.name} (золото).")
 
 
 def count(ctx, call):
-    material = ctx.users.get_material(call=call)
+    material = "gold"
     product_id = ctx.fsm.get(call.message.chat.id)['product_id']
 
     _, value = call.data.split(":")
@@ -59,7 +55,7 @@ def count(ctx, call):
 
 
 def count_msg(ctx, msg):
-    material = ctx.users.get_material(msg=msg)
+    material = "gold"
 
     product_id = ctx.fsm.get(msg.chat.id)['product_id']
     try:
@@ -103,5 +99,5 @@ def _change_product_count_core(ctx, product_id, material, amount):
         ctx.db.session.rollback()
         raise
     log_action('product.stock_changed', source='telegram', entity_id=product_id, material=material, amount=amount)
-    text = product_card(product, material)
+    text = product_card(product)
     return {'markup': ctx.markup.change_count_product(), 'text': text, 'product_id': product_id}

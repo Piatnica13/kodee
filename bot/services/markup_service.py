@@ -4,20 +4,15 @@ import calendar
 
 
 class MarkupService:
-    def menu(self, role):
+    def menu(self):
         markup = types.InlineKeyboardMarkup(row_width=1)
         btn1 = types.InlineKeyboardButton("Количество товаров", callback_data="catalog")
         btn2 = types.InlineKeyboardButton("Действия с товарами", callback_data="product_action")
         btn3 = types.InlineKeyboardButton("Добавить эксклюзив", callback_data="exclusive")
         btn4 = types.InlineKeyboardButton("Депозит", callback_data="deposit")
         btn7 = types.InlineKeyboardButton("Сертификат", callback_data="certificate")
-        btn5 = types.InlineKeyboardButton("Роль", callback_data="role")
-        if role == "seller":
-            btn6 = types.InlineKeyboardButton("Оповестить рабочих", callback_data="notify")
-            markup.add(btn1, btn2, btn3, btn4, btn7, btn5, btn6)
-        else:
-            markup.add(btn1, btn2, btn3, btn4, btn7, btn5)
-        
+        notify = types.InlineKeyboardButton("Оповестить всех", callback_data="notify")
+        markup.add(btn1, btn2, btn3, btn4, btn7, notify)
         markup.add(types.InlineKeyboardButton("Перерасчет цен", callback_data="pricing"))
         return markup
 
@@ -64,13 +59,7 @@ class MarkupService:
         btn2 = types.InlineKeyboardButton("+1 (Пополнить)", callback_data=f'count:1')
         btn3 = types.InlineKeyboardButton("⬅️Меню", callback_data='menu')
         btn4 = types.InlineKeyboardButton("Свое число", callback_data=f'count:your')
-        btn5 = types.InlineKeyboardButton("Золото", callback_data='material:gold')
-        btn6 = types.InlineKeyboardButton("Серебро", callback_data='material:silver')
-        btn7 = types.InlineKeyboardButton("З. заготовки", callback_data='material:form_gold')
-        btn8 = types.InlineKeyboardButton("С. заготовки", callback_data='material:form_silver')
-                
-        markup.add(btn2, btn1, btn5, btn6, btn7, btn8, btn3, btn4)
-        
+        markup.add(btn2, btn1, btn3, btn4)
         return markup
 
     
@@ -97,18 +86,6 @@ class MarkupService:
         
     
     
-    def role(self):
-        markup = types.InlineKeyboardMarkup(row_width=1)
-        
-        btn1 = types.InlineKeyboardButton("Продовец", callback_data="role:seller")
-        btn2 = types.InlineKeyboardButton("Рабочий", callback_data="role:worker")
-        btn3 = types.InlineKeyboardButton("⬅️Меню", callback_data="menu")
-        
-        markup.add(btn1, btn2, btn3)
-        
-        return markup
-
-
     def deposit(self):
         markup = types.InlineKeyboardMarkup(row_width=1)
 

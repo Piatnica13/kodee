@@ -1,5 +1,6 @@
 from web.app.log import log_action
-from db.models import Sale, Product
+from db.models import Sale, Product, PriceReport
+from bot.services.repricing import PRINT_TAG_PLACEHOLDER_G, jeweler_payout
 from bot.services.product_prompts import FIELD_PROMPTS
 
 def change_call(ctx, call, field):
@@ -68,14 +69,19 @@ def delete_product(ctx, call):
         chat_id=call.message.chat.id,
         message_id=call.message.message_id,
         text=f"Товар успешно удален!",
-        reply_markup=ctx.markup.menu(role=ctx.users.get_role(call=call)),
+        reply_markup=ctx.markup.menu(),
     )
 
 
 
 def add_sale(ctx, product, material, amount, product_id=None, exclusive_id=None):
+    payout = product.price_chet
+    if product_id is not None and product.G != PRINT_TAG_PLACEHOLDER_G:
+        rate = ctx.db.session.query(PriceReport.scrap_price).order_by(PriceReport.id.desc()).limit(1).scalar()
+        if rate is not None:
+            payout = jeweler_payout(product, rate)
     sale = Sale(product_id=product_id, exclusive_id=exclusive_id,
-                name=product.name, price=product.price, price_chet=product.price_chet,
+                name=product.name, price=product.price, price_chet=payout,
                 quantity=abs(amount), material=material)
     ctx.db.session.add(sale)
     ctx.db.session.flush()

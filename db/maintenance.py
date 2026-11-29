@@ -12,17 +12,27 @@ from config import validate_production_config
 STOCK_COLUMNS = ('gold', 'silver', 'form_gold', 'form_silver', 'price', 'price_chet', 'weight', 'G')
 
 
+def ensure_exclusive_inputs(connection):
+    schema = inspect(connection)
+    if schema.has_table('exclusive'):
+        names = {column['name'] for column in schema.get_columns('exclusive')}
+        for field, sql_type in [('weight', 'NUMERIC'), ('scrap_price', 'NUMERIC'), ('metal_loss_rate', 'NUMERIC'),
+                                ('jeweler_labor_cost', 'INTEGER'), ('founder_labor_cost', 'INTEGER')]:
+            if field not in names:
+                connection.exec_driver_sql(f'ALTER TABLE "exclusive" ADD COLUMN {field} {sql_type}')
+
+
 def ensure_fractional_payouts(connection):
     if connection.dialect.name != 'postgresql':
         return
     connection.execute(text('SELECT pg_advisory_xact_lock(175982041)'))
     schema = inspect(connection)
-    for table in ('product', 'sale'):
+    for table in ('product', 'sale', 'exclusive'):
         if not schema.has_table(table):
             continue
         column = next(c for c in schema.get_columns(table) if c['name'] == 'price_chet')
         if not isinstance(column['type'], db.Numeric) or column['type'].precision is not None:
-            connection.execute(text(f'ALTER TABLE {table} ALTER COLUMN price_chet TYPE NUMERIC'))
+            connection.execute(text(f'ALTER TABLE "{table}" ALTER COLUMN price_chet TYPE NUMERIC'))
 
 
 def upgrade_schema():
@@ -61,6 +71,7 @@ def upgrade_schema():
     db.session.rollback()
     with db.engine.begin() as connection:
         ensure_fractional_payouts(connection)
+        ensure_exclusive_inputs(connection)
         if 'product' in tables:
             ensure_product_cost_columns(connection)
         if 'users' in tables:
@@ -138,6 +149,7 @@ def register_commands(app):
     def prepare_price_reports():
         with db.engine.begin() as connection:
             ensure_fractional_payouts(connection)
+            ensure_exclusive_inputs(connection)
             PriceReport.__table__.create(connection, checkfirst=True)
 
     @app.cli.command('upgrade-db')

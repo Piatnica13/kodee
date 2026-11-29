@@ -1,4 +1,3 @@
-from bot.services.product_display import product_card
 from telebot import types
 from bot.services.product_service import select_product
 from web.app.log import log_action
@@ -57,37 +56,6 @@ def product_action(ctx, call):
         delete_product(ctx, call)
 
 
-def material(ctx, call):
-    material = call.data.split(":")[1]
-
-    ctx.users.change_material(material, call.message)
-
-    product = ctx.db.session.get(Product, ctx.fsm.get(call.message.chat.id)['product_id'])
-
-    ctx.bot.edit_message_text(chat_id=call.message.chat.id, text=product_card(product, material), reply_markup=ctx.markup.change_count_product(), message_id=call.message.message_id) # type: ignore
-
-
-def role(ctx, call):
-    parts = call.data.split(":")
-
-    if len(parts) == 1:
-        ctx.bot.edit_message_text(
-            text=f"Ваша роль: {ctx.users.get_role(call=call)}\nВыберите роль:",
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            reply_markup=ctx.markup.role()
-        )
-    else:
-        user = ctx.users.change_user_role(parts[1], call.message)
-
-        ctx.bot.edit_message_text(
-            text=f"Ваша роль - {user.role}!",
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            reply_markup=ctx.markup.menu(role=ctx.users.get_role(call=call))
-        )
-
-
 def exclusive(ctx, call):
     ctx.fsm.set(call.message.chat.id, {
         "state": "waitExclusive",
@@ -105,7 +73,7 @@ def exclusive(ctx, call):
 
 
 def notify(ctx, call):
-    ctx.notifications.notify_workers(ctx=ctx, call=call)
+    ctx.notifications.notify_all(ctx=ctx, call=call)
 
 
 

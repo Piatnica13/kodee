@@ -16,16 +16,21 @@ from db.models import PriceReport, Product, db
 PRINT_TAG_PLACEHOLDER_G = 100
 
 
-def calculate(product, scrap):
-    inputs = (product.weight, product.metal_loss_rate, product.jeweler_labor_cost,
-              product.founder_labor_cost)
+def jeweler_payout(product, scrap):
+    inputs = (product.weight, product.metal_loss_rate, product.jeweler_labor_cost)
     if any(value is None for value in inputs):
-        raise ValueError('заполните вес, долю потерь и оплату работ')
-    weight, loss, labor, founder = map(lambda v: Decimal(str(v)), inputs)
-    if not all(v.is_finite() for v in (weight, loss, labor, founder)) or not (
-            weight > 0 and 0 <= loss < 1 and labor >= 0 and founder >= 0):
-        raise ValueError('проверьте вес, долю потерь и оплату работ')
-    jeweler = weight * (1 + loss) * scrap + labor
+        raise ValueError('заполните вес, долю потерь и оплату ювелира')
+    weight, loss, labor = (Decimal(str(value)) for value in inputs)
+    if not all(v.is_finite() for v in (weight, loss, labor)) or not (weight > 0 and 0 <= loss < 1 and labor >= 0):
+        raise ValueError('проверьте вес, долю потерь и оплату ювелира')
+    return weight * (1 + loss) * scrap + labor
+
+
+def calculate(product, scrap):
+    jeweler = jeweler_payout(product, scrap)
+    if product.founder_labor_cost is None or product.founder_labor_cost < 0:
+        raise ValueError('проверьте оплату основателя')
+    founder = Decimal(product.founder_labor_cost)
     raw = (jeweler + founder) / Decimal('0.80')
     # The original rounds to whole tenge first. Halfway points go down to the lower 500.
     price = (int(round(raw)) + 249) // 500 * 500
@@ -95,17 +100,23 @@ def save_copy(report):
         current_app.logger.exception('Ошибка записи копии отчёта %s на диск', report.id)
 
 
+def parse_scrap_price(text):
+    value = text.strip().replace(',', '.')
+    if re.fullmatch(r'[0-9]{1,10}(?:\.[0-9]{1,2})?', value) and Decimal(value) > 0:
+        return Decimal(value)
+    return None
+
+
 def recalculate(ctx, msg):
     chat = msg.chat.id
-    value = msg.text.strip().replace(',', '.')
-    if not re.fullmatch(r'[0-9]{1,10}(?:\.[0-9]{1,2})?', value) or Decimal(value) <= 0:
+    scrap = parse_scrap_price(msg.text)
+    if scrap is None:
         return ctx.bot.send_message(chat, 'Введите положительную цену за грамм, например 37600 или 37600,50.')
     request_key = ctx.fsm.get(chat)['request_key']
     previous = PriceReport.query.filter_by(request_key=request_key).first()
     if previous:
         ctx.fsm.set(chat, {'state': 'pricingHistory'})
         return ctx.bot.send_message(chat, f'Этот перерасчёт уже сохранён под №{previous.id}.', reply_markup=ctx.markup.back())
-    scrap = Decimal(value)
     products = Product.query.order_by(Product.id).with_for_update().all()
     if not products:
         return ctx.bot.send_message(chat, 'Каталог пуст.')

@@ -1,12 +1,12 @@
 def menu(ctx, call):
-    show_menu(ctx, ctx.users.get_role(msg=call.message), call.message.chat.id, call.message.message_id)
+    show_menu(ctx, call.message.chat.id, call.message.message_id)
 
 
 def start_menu(ctx, msg):
-    show_menu(ctx, ctx.users.get_role(msg=msg), msg.chat.id)
+    show_menu(ctx, msg.chat.id)
 
 
-def show_menu(ctx, role, chat_id, message_id=None):
+def show_menu(ctx, chat_id, message_id=None):
     ctx.fsm.set(chat_id, {
         'state': "waitSelected"
     })
@@ -17,11 +17,11 @@ def show_menu(ctx, role, chat_id, message_id=None):
             text=text,
             chat_id=chat_id,
             message_id=message_id,
-            reply_markup=ctx.markup.menu(role)
+            reply_markup=ctx.markup.menu()
         )
     else:
         ctx.bot.send_message(
             chat_id=chat_id,
             text=text,
-            reply_markup=ctx.markup.menu(role)
+            reply_markup=ctx.markup.menu()
         )

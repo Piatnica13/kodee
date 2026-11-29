@@ -219,7 +219,12 @@ class Exclusive(db.Model):
 
     name = db.Column(db.String, nullable=False)
     price = db.Column(db.Integer, nullable=False)
-    price_chet = db.Column(db.Integer, nullable=False)
+    price_chet = db.Column(db.Numeric(), nullable=False)
+    weight = db.Column(db.Numeric())
+    scrap_price = db.Column(db.Numeric())
+    metal_loss_rate = db.Column(db.Numeric())
+    jeweler_labor_cost = db.Column(db.Integer)
+    founder_labor_cost = db.Column(db.Integer)
     descriptions = db.Column(db.String, nullable=False)
 
     created_at = db.Column(Date, nullable=False, default=lambda: datetime.now(timezone.utc).date())

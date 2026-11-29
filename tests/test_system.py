@@ -346,9 +346,28 @@ class SystemTests(unittest.TestCase):
         self.assertEqual(db.session.get(Product,self.product.id,populate_existing=True).gold,4)
         self.assertEqual(Sale.query.count(),1)
         self.update(self.callback('role:worker'))
-        self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
-        self.update(self.callback('role:admin'))
-        self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
+        self.assertEqual(User.query.filter_by(telegram_id=1001).first().role, 'seller')
+
+    def test_worker_can_notify_every_allowed_chat(self):
+        self.update(self.message('/start'))
+        user = User.query.filter_by(telegram_id=1001).one()
+        user.role = 'worker'
+        self.product.gold = 1
+        db.session.commit()
+        self.bot.send_message.reset_mock()
+        with patch.dict(self.app.config, {'BOT_ALLOWED_USER_IDS': {1001, 1002}}):
+            self.update(self.callback('notify'))
+        self.assertEqual({c.kwargs['chat_id'] for c in self.bot.send_message.call_args_list}, {1001, 1002})
+
+    def test_individual_order_calculates_deposit(self):
+        from db.models import Exclusive
+        self.update(self.message('/start'))
+        self.update(self.callback('exclusive'))
+        for value in ('Браслет', '0,42', '0,15', '37600,01', '3000', '12000', 'На заказ'):
+            self.update(self.message(value))
+        order = Exclusive.query.one()
+        self.assertEqual((order.price, order.price_chet), (41500, Decimal('21160.80483')))
+        self.assertEqual(Sale.query.one().price_chet, order.price_chet)
 
     def test_repricing_and_historical_file(self):
         from db.models import PriceReport
@@ -376,6 +395,7 @@ class SystemTests(unittest.TestCase):
                     _change_product_count_core(NS(db=db, markup=NS(change_count_product=lambda: None)),
                                                self.product.id, "gold", -1)
                     self.assertEqual(Sale.query.one().price_chet, Decimal("21160.80483"))
+            self.assertEqual(Sale.query.one().price_chet, Decimal("21160.80483"))
             first, second = PriceReport.query.order_by(PriceReport.id).all()
             self.assertIn('G100 · Эксклюзив', first.content)
             self.assertIn('Товаров с прежней ценой: 1.', first.content)
@@ -389,6 +409,29 @@ class SystemTests(unittest.TestCase):
             self.update(self.callback(f'pricing:file:{first.id}'))
             document = self.bot.send_document.call_args.args[1]
             self.assertEqual(document.getvalue().decode(), first.content)
+
+    def test_sale_uses_current_rate_and_preserves_sale_time_amounts(self):
+        from datetime import datetime, timezone
+        from db.models import PriceReport
+        self.update(self.message('/start'))
+        User.query.filter_by(telegram_id=1001).one().material = 'silver'
+        self.product.price = 30000
+        self.product.price_chet = 999
+        self.product.weight = .42
+        self.product.metal_loss_rate = Decimal('.15')
+        self.product.jeweler_labor_cost = 3000
+        for rate in (47000, 36000):
+            db.session.add(PriceReport(request_key=str(rate), created_at=datetime.now(timezone.utc),
+                                       scrap_price=rate, content='test'))
+            db.session.flush()
+        db.session.commit()
+        self.update(self.message(str(self.product.G)))
+        sale = Sale.query.one()
+        self.assertEqual((sale.material, sale.price, sale.price_chet), ('gold', 30000, Decimal('20388')))
+        self.product.price = 47000
+        self.product.price_chet = 25000
+        db.session.commit()
+        self.assertEqual((sale.price, sale.price_chet), (30000, Decimal('20388')))
 
     def test_product_search_uses_words_and_g(self):
         from bot.services.product_service import ProductService
@@ -717,9 +760,7 @@ class SystemTests(unittest.TestCase):
         deleted = next(e for e in events if e['action'] == 'admin.deleted')
         self.assertEqual((deleted['actor_id'], deleted['entity'], deleted['entity_id']),
                          (self.admin.id, 'Product', product_id))
-        changed = next(e for e in events if e['action'] == 'user.role_changed')
-        self.assertEqual((changed['source'], changed['actor_id'], changed['role']),
-                         ('telegram', 1001, 'worker'))
+        self.assertTrue(any(e['action'] == 'registration' and e['source'] == 'telegram' for e in events))
 
     @unittest.skipUnless(os.getenv('KODEE_TEST_DATABASE_URL','').startswith('postgresql'), 'Requires isolated PostgreSQL')
     def test_concurrent_sales_do_not_oversell(self):

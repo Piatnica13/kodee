@@ -1,5 +1,6 @@
 from decimal import Decimal
 from bot.services.product_display import product_card
+from bot.services.repricing import calculate, parse_scrap_price
 from bot.services.product_prompts import FIELD_PROMPTS
 from bot.services.product_service import select_product
 from db.product_costs import COST_FIELDS
@@ -28,12 +29,12 @@ import os
 
 FIELDS = ["name", "short_name", "price", "price_chet", "weight", "concept", "category", "descriptions", "G",
           "metal_loss_rate", "jeweler_labor_cost", "founder_labor_cost", "images"]
-FIELDS_EXCLUSIVE = ["name", "price", "price_chet", "descriptions"]
+FIELDS_EXCLUSIVE = ["name", "weight", "metal_loss_rate", "scrap_price", "jeweler_labor_cost", "founder_labor_cost", "descriptions"]
 
 
 ACTIONS = {
         "show": {
-            "text": lambda ctx, msg, p: product_card(p, ctx.users.get_material(msg=msg)),
+            "text": lambda ctx, msg, p: product_card(p),
             "markup": lambda ctx, msg, p: (ctx.markup.change_count_product())
         },
 
@@ -109,7 +110,7 @@ def change_product(ctx, msg):
     ctx.bot.send_message(
         chat_id=msg.chat.id,
         text=f"{field.capitalize()} {ctx.fsm.get(msg.chat.id)['product_name']} успешно обновлено на {msg.text}",
-        reply_markup=ctx.markup.menu(role=ctx.users.get_role(msg=msg))
+        reply_markup=ctx.markup.menu()
     )
 
     ctx.fsm.clear(msg.chat.id)
@@ -265,7 +266,7 @@ def hide_product(ctx, msg):
         ctx.bot.send_message(
             msg.chat.id,
             f"Товар {product.name} скрыт!",
-            reply_markup=ctx.markup.menu(ctx.users.get_role(msg=msg))
+            reply_markup=ctx.markup.menu()
         )
 
         ctx.db.session.commit()
@@ -276,7 +277,7 @@ def hide_product(ctx, msg):
     ctx.bot.send_message(
         msg.chat.id,
         f"Товар {product.name} показан!",
-        reply_markup=ctx.markup.menu(ctx.users.get_role(msg=msg))
+        reply_markup=ctx.markup.menu()
     )
     ctx.db.session.commit()
 
@@ -287,7 +288,20 @@ def add_exclusive(ctx, msg):
     state = ctx.fsm.get(msg.chat.id)
     field = state['field']
 
-    state['exclusive'][field] = product_value('price' if field == 'price_chet' else field, msg.text)
+    if field not in FIELDS_EXCLUSIVE or (field != 'name' and 'weight' not in state['exclusive'] and field != 'weight'):
+        field = 'weight'
+        state['field'] = field
+        return ctx.bot.send_message(msg.chat.id, FIELD_PROMPTS[field])
+    if field == 'scrap_price':
+        amount = parse_scrap_price(msg.text)
+        if amount is None:
+            return ctx.bot.send_message(msg.chat.id, FIELD_PROMPTS[field])
+        value = str(amount)
+    else:
+        value = product_value(field, msg.text)
+        if field == 'weight' and value <= 0:
+            return ctx.bot.send_message(msg.chat.id, 'Введите вес больше нуля в граммах.')
+    state['exclusive'][field] = value
 
     next_field = get_next_field(field, state, FIELDS_EXCLUSIVE)
 
@@ -304,32 +318,19 @@ def add_exclusive(ctx, msg):
 def create_exclusive(ctx, msg, state):
     data = state["exclusive"]
 
-    try:
-        exclusive = Exclusive(
-            name=data["name"],
-            price=data["price"],
-            price_chet=data["price_chet"],
-            descriptions=data["descriptions"]
-        )
-
-        ctx.db.session.add(exclusive)
-        ctx.db.session.flush()
-        add_sale(ctx, exclusive, material=None, amount=1, exclusive_id=exclusive.id)
-        ctx.db.session.commit()
-        log_action('exclusive.created', source='telegram', entity_id=exclusive.id)
-
-        ctx.bot.send_message(
-            msg.chat.id,
-            f"Эксклюзив {exclusive.name} был добавлен!",
-            reply_markup=ctx.markup.menu(ctx.users.get_role(msg=msg))
-        )
-
-
-    except Exception:
-        ctx.db.session.rollback()
-        current_app.logger.exception('Ошибка добавления эксклюзива')
-
+    exclusive = Exclusive(name=data['name'], price=0, price_chet=0, descriptions=data['descriptions'])
+    for field in ('weight', 'metal_loss_rate', 'scrap_price', 'jeweler_labor_cost', 'founder_labor_cost'):
+        setattr(exclusive, field, data[field])
+    _, exclusive.price, exclusive.price_chet = calculate(exclusive, Decimal(data['scrap_price']))
+    ctx.db.session.add(exclusive)
+    ctx.db.session.flush()
+    add_sale(ctx, exclusive, material='gold', amount=1, exclusive_id=exclusive.id)
+    ctx.db.session.commit()
     ctx.fsm.clear(msg.chat.id)
+    log_action('exclusive.created', source='telegram', entity_id=exclusive.id)
+    ctx.bot.send_message(msg.chat.id, f'{exclusive.name} · цена {exclusive.price} ₸ · депозит {exclusive.price_chet.normalize():f} ₸',
+                         reply_markup=ctx.markup.menu())
+
 
 
 def action_certificate(ctx, msg):
@@ -371,9 +372,9 @@ def action_certificate(ctx, msg):
                 ctx.db.session.commit()
                 log_action('certificate.activated', source='telegram', entity_id=cert.id)
 
-                ctx.bot.send_message(msg.chat.id, f"Сертификат №{msg.text}\nНа сумму {cert.amount}\nУспешно активирован {datetime.now(timezone.utc).date()}", reply_markup=ctx.markup.menu(ctx.users.get_role(msg=msg)))
+                ctx.bot.send_message(msg.chat.id, f"Сертификат №{msg.text}\nНа сумму {cert.amount}\nУспешно активирован {datetime.now(timezone.utc).date()}", reply_markup=ctx.markup.menu())
             else:
-                ctx.bot.send_message(msg.chat.id, f"❌ОШИБКА!\nСертификат №{msg.text}\nНа сумму {cert.amount}\nУже был активирован {datetime.now(timezone.utc).date()}", reply_markup=ctx.markup.menu(ctx.users.get_role(msg=msg)))
+                ctx.bot.send_message(msg.chat.id, f"❌ОШИБКА!\nСертификат №{msg.text}\nНа сумму {cert.amount}\nУже был активирован {datetime.now(timezone.utc).date()}", reply_markup=ctx.markup.menu())
 
         except Exception as e:
             ctx.db.session.rollback()
