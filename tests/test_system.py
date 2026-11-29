@@ -340,7 +340,7 @@ class SystemTests(unittest.TestCase):
     def test_bot_catalog_sale_and_role(self):
         self.update(self.message('/start'))
         self.update(self.callback('catalog'))
-        self.update(self.message(str(self.product.id)))
+        self.update(self.message(str(self.product.G)))
         self.update(self.callback('count:-1'))
         self.assertEqual(db.session.get(Product,self.product.id,populate_existing=True).gold,4)
         self.assertEqual(Sale.query.count(),1)
@@ -348,6 +348,31 @@ class SystemTests(unittest.TestCase):
         self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
         self.update(self.callback('role:admin'))
         self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
+
+    def test_product_search_uses_words_and_g(self):
+        from bot.services.product_service import ProductService
+        for code, title in enumerate(('Клевер', 'Знак зодиака «Лев»', 'Бесконечность love', 'Бесконечность'), 20):
+            db.session.add(Product(name=f'Кулон {title}', short_name=title, price=1, weight=1,
+                                   concept='', category='', descriptions='', slug=f'test-{code}', G=code))
+        db.session.commit()
+        search = ProductService().find_products
+        for value, expected in [('лев', 21), ('бесконечно', 23), ('G022', 22)]:
+            self.assertEqual([p.G for p in search(value)], [expected])
+        self.assertEqual(search('022-34343'), [])
+
+    def test_delete_sale_by_g_selects_one_record(self):
+        ctx = NS(db=db, markup=NS(change_count_product=lambda: None))
+        self.product.G = 45
+        db.session.commit()
+        for _ in range(2):
+            _change_product_count_core(ctx, self.product.id, 'gold', -1)
+        sales = [sale.id for sale in Sale.query.order_by(Sale.id)]
+        self.update(self.message('/start'))
+        self.update(self.callback('deposit:delete'))
+        self.update(self.message('045'))
+        self.assertEqual(Sale.query.count(), 2)
+        self.update(self.callback(f'deposit:remove:{sales[1]}'))
+        self.assertEqual(Sale.query.one().id, sales[0])
 
     def test_tag_index_only_identifies_receipts(self):
         self.product.G = 20
@@ -361,8 +386,10 @@ class SystemTests(unittest.TestCase):
         db.session.commit()
         self.update(self.message('/start'))
         self.update(self.message('020-999999'))
+        self.assertEqual(Sale.query.count(), 0)
+        self.update(self.message('020'))
         self.update(self.callback('catalog'))
-        self.update(self.message(str(self.product.id)))
+        self.update(self.message(str(self.product.G)))
         self.update(self.callback('count:-1'))
         self.assertEqual(Sale.query.count(), 2)
         self.assertEqual(db.session.get(Product, self.product.id, populate_existing=True).gold, 0)
@@ -387,7 +414,7 @@ class SystemTests(unittest.TestCase):
     def test_bot_edit_allowlist_and_missing_objects(self):
         self.update(self.message('/start'))
         self.update(self.callback('product_action:change'))
-        self.update(self.message(str(self.product.id)))
+        self.update(self.message(str(self.product.G)))
         self.update(self.callback('product_action:change:price'))
         self.update(self.message('200'))
         self.assertEqual(db.session.get(Product,self.product.id,populate_existing=True).price,200)
@@ -560,7 +587,7 @@ class SystemTests(unittest.TestCase):
             self.assertEqual(Product_image.query.filter_by(product_id=created.id).count(), 4)
         _change_product_count_core(NS(db=db, markup=NS(change_count_product=lambda:None)), self.product.id, 'gold', -1)
         self.update(self.callback('product_action:delete'))
-        self.update(self.message(str(self.product.id)))
+        self.update(self.message(str(self.product.G)))
         self.update(self.callback('product_action:delete:yes'))
         self.assertIsNone(Product.query.filter_by(id=self.product.id).first())
         self.assertIsNone(Sale.query.one().product_id)

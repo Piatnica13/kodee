@@ -102,5 +102,5 @@ def _change_product_count_core(ctx, product_id, material, amount):
         ctx.db.session.rollback()
         raise
     log_action('product.stock_changed', source='telegram', entity_id=product_id, material=material, amount=amount)
-    text = f"{product.id}. G{product.G} {product.name} \nЗолото: {product.gold}/{product.form_gold}\nСеребро: {product.silver}/{product.form_silver}\n{product.price}₸ {material.upper()}"
+    text = f"G{product.G}. {product.name} \nЗолото: {product.gold}/{product.form_gold}\nСеребро: {product.silver}/{product.form_silver}\n{product.price}₸ {material.upper()}"
     return {'markup': ctx.markup.change_count_product(), 'text': text, 'product_id': product_id}

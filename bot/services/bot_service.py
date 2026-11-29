@@ -2,11 +2,11 @@ import re
 
 from ..context import BotContext
 
-from .handlers.callbacks.other import material, role, notify, product_action, exclusive, deposit, certificate
+from .handlers.callbacks.other import material, role, notify, deposit_actions, product_action, exclusive, deposit, certificate
 from .handlers.callbacks.menu import menu
 from .handlers.callbacks.change_count import count, count_msg, sell_one_by_g
 from .handlers.callbacks.catalog import callback_catalog
-from .handlers.messages.actions import action_with_product, change_product, add_product_field, add_product_images, hide_product, deposit_actions, add_exclusive, action_certificate
+from .handlers.messages.actions import action_with_product, change_product, add_product_field, add_product_images, hide_product, add_exclusive, action_certificate
 from telebot.apihelper import ApiTelegramException
 
 from .handlers.utils import incorrect_input
@@ -71,14 +71,12 @@ class BotService:
         state = self.ctx.fsm.get(msg.chat.id)
         value = msg.text.strip()
         step = state['state'] if state else None
-        if step in {None, 'waitSelected', 'waitProduct', 'waitCount'}:
-            tag = re.fullmatch(r'([0-9]{3})-[0-9]{1,60}', value)
-            if tag:
-                return sell_one_by_g(self.ctx, msg, int(tag[1]))
         if step == 'waitSelected':
             code = re.fullmatch(r'[Gg]?([0-9]{1,10})', value)
             if code:
                 return sell_one_by_g(self.ctx, msg, int(code[1]))
+            if any(char.isalpha() for char in value):
+                return action_with_product(self.ctx, msg, "show")
 
         if not state:
             incorrect_input(ctx=self.ctx, msg=msg)

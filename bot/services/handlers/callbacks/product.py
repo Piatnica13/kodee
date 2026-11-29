@@ -1,9 +1,9 @@
 from web.app.log import log_action
-from db.models import Sale
-from web.app.validation import PRODUCT_FIELDS, positive_id
+from db.models import Sale, Product
+from bot.services.product_prompts import FIELD_PROMPTS
 
 def change_call(ctx, call, field):
-    if field not in set(PRODUCT_FIELDS) | {'price', 'price_chet', 'weight', 'G'}:
+    if field not in FIELD_PROMPTS:
         raise ValueError('Недопустимое поле товара')
     ctx.fsm.set(call.message.chat.id, {
         "state": "waitChange",
@@ -13,7 +13,7 @@ def change_call(ctx, call, field):
     })
 
     ctx.bot.edit_message_text(
-        text=f"Введите новую {field} для товара {ctx.fsm.get(call.message.chat.id)['product_name']}",
+        text=FIELD_PROMPTS[field],
         chat_id=call.message.chat.id,
         message_id=call.message.message_id,
         reply_markup=ctx.markup.back()
@@ -47,14 +47,14 @@ def add_product(ctx, call):
     ctx.bot.edit_message_text(
         chat_id=call.message.chat.id,
         message_id=call.message.message_id,
-        text=f"Введите название нового продукта:",
+        text=FIELD_PROMPTS["name"],
         reply_markup=ctx.markup.back(),
     )
 
 
 def delete_product(ctx, call):
     product_id = ctx.fsm.get(call.message.chat.id)['product_id']
-    product = ctx.products.get_by_id_or_name(product_id)
+    product = ctx.db.session.get(Product, product_id)
 
     if product is None:
         raise ValueError('Товар не найден')

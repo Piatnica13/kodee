@@ -1,21 +1,20 @@
 def show_catalog(ctx, chat_id, message_id, state):
     products = ctx.products.get_all()
 
-    result = ''
-    count = 1
-    
-    for i in products:
-        result += f"{i.short_name}:{i.id} {i.gold}/{i.silver}\n"
-        count += 1
-    
-    ctx.bot.edit_message_text(
-        text=result,
-        chat_id=chat_id,
-        message_id=message_id
-    )
+    pages = ["G · Товар: золото/серебро"]
+    for product in products:
+        code = f"G{product.G}" if product.G is not None else "Без G"
+        line = f"{code}. {product.name}: {product.gold or 0}/{product.silver or 0}"
+        if len(pages[-1]) + len(line) >= 4000:
+            pages.append(line)
+        else:
+            pages[-1] += "\n" + line
+    ctx.bot.edit_message_text(text=pages[0], chat_id=chat_id, message_id=message_id)
+    for page in pages[1:]:
+        ctx.bot.send_message(chat_id, page)
     ctx.bot.send_message(
         chat_id=chat_id,
-        text="Введите ID браслета: ",
+        text="Введите G или название товара, например 22 или Лев.",
         reply_markup=ctx.markup.back()
     )
     ctx.fsm.set(chat_id, {

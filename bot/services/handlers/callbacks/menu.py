@@ -11,7 +11,7 @@ def show_menu(ctx, role, chat_id, message_id=None):
         'state': "waitSelected"
     })
 
-    text = "Для продажи одной штуки отправьте G товара, например 22. Можно отправить и номер бирки, например 022-031254. Бот спишет товар по G022."
+    text = "Для продажи одной штуки отправьте G товара, например 22. Для поиска введите название."
     if message_id:
         ctx.bot.edit_message_text(
             text=text,

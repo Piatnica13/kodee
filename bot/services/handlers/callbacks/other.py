@@ -1,7 +1,10 @@
+from telebot import types
+from bot.services.product_service import select_product
+from web.app.log import log_action
 from ..utils import dispatch
 from .product import change_call, add_product, change_call_images, delete_product
 from .catalog import show_catalog
-from db.models import Sale, Certificate
+from db.models import Sale, Certificate, Product
 
 from datetime import timedelta, date as calendar_date
 
@@ -58,9 +61,9 @@ def material(ctx, call):
 
     ctx.users.change_material(material, call.message)
 
-    product = ctx.products.get_by_id_or_name(ctx.fsm.get(call.message.chat.id)['product_id'])
+    product = ctx.db.session.get(Product, ctx.fsm.get(call.message.chat.id)['product_id'])
 
-    ctx.bot.edit_message_text(chat_id=call.message.chat.id, text=f"{product.id}. G{product.G} {product.name} \nЗолото: {product.gold}/{product.form_gold}\nСеребро: {product.silver}/{product.form_silver}\n{product.price}₸ {ctx.users.get_material(msg=call.message).upper()}", reply_markup=ctx.markup.change_count_product(), message_id=call.message.message_id) # type: ignore
+    ctx.bot.edit_message_text(chat_id=call.message.chat.id, text=f"G{product.G}. {product.name} \nЗолото: {product.gold}/{product.form_gold}\nСеребро: {product.silver}/{product.form_silver}\n{product.price}₸ {ctx.users.get_material(msg=call.message).upper()}", reply_markup=ctx.markup.change_count_product(), message_id=call.message.message_id) # type: ignore
 
 
 def role(ctx, call):
@@ -108,32 +111,32 @@ def notify(ctx, call):
 def deposit(ctx, call):
     action = call.data.split(":")
 
-    # deposit:delete
-    if len(action) == 2 and action[1] == "delete":
-        ctx.fsm.set(call.message.chat.id, {
-            "state": "waitDeposit",
-            "action": "delete"
-        })
+    if action[1:] == ['delete']:
+        ctx.fsm.set(call.message.chat.id, {'state': 'waitDeposit', 'action': 'delete'})
+        markup = ctx.markup.back()
+        markup.add(types.InlineKeyboardButton('Продажи без G', callback_data='deposit:unlinked'))
+        return ctx.bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
+                                         text='Введите G или название товара для выбора продажи.', reply_markup=markup)
 
-        records = ctx.db.session.query(Sale).all()
-
-        text = "Введите ID записи:\n"
-
-        for record in records:
-            text += (
-                f"{record.id}. {record.name} "
-                f"{record.quantity}шт {record.material}\n"
-                f"{record.price * record.quantity}тг "
-                f"{record.price_chet * record.quantity}тг\n"
-                f"{record.sold_at}\n\n"
-            )
-
-        return ctx.bot.edit_message_text(
-            text=text,
-            message_id=call.message.message_id,
-            chat_id=call.message.chat.id,
-            reply_markup=ctx.markup.back()
-        )
+    if len(action) > 1 and action[1] in {'unlinked', 'page', 'remove'}:
+        state = ctx.fsm.get(call.message.chat.id) or {}
+        if state.get('state') != 'waitDeposit':
+            return
+        if action[1] == 'unlinked':
+            return show_sales(ctx, call.message.chat.id, None, 0)
+        if action[1] == 'page' and 'sale_product' in state:
+            return show_sales(ctx, call.message.chat.id, state['sale_product'], max(0, int(action[2])))
+        if action[1] == 'remove' and int(action[2]) in state.get('sale_choices', []):
+            sale = ctx.db.session.get(Sale, int(action[2]))
+            if sale is None:
+                raise ValueError('Продажа уже удалена')
+            sale_id = sale.id
+            ctx.db.session.delete(sale)
+            ctx.db.session.commit()
+            ctx.fsm.clear(call.message.chat.id)
+            log_action('sale.deleted', source='telegram', entity_id=sale_id)
+            return ctx.bot.send_message(call.message.chat.id, 'Запись продажи удалена.', reply_markup=ctx.markup.back())
+        return
 
     # deposit:period
     if len(action) == 2 and action[1] == "period":
@@ -306,3 +309,29 @@ def certificate(ctx, call):
             reply_markup=ctx.markup.certificate(),
             text=f"Выберите действие"
         )
+
+def deposit_actions(ctx, msg):
+    product = select_product(ctx, msg)
+    if product is not None:
+        show_sales(ctx, msg.chat.id, product.id, 0)
+
+
+def show_sales(ctx, chat_id, product_id, page):
+    query = Sale.query
+    if product_id is None:
+        query = query.outerjoin(Product, Sale.product_id == Product.id).filter(Product.G.is_(None))
+    else:
+        query = query.filter_by(product_id=product_id)
+    sales = query.order_by(Sale.id.desc()).offset(page * 10).limit(11).all()
+    markup = ctx.markup.back()
+    for sale in sales[:10]:
+        label = f'{sale.sold_at} · {sale.name} · {sale.material or ""} · {sale.quantity} шт. · №{sale.id}'
+        markup.add(types.InlineKeyboardButton(label, callback_data=f'deposit:remove:{sale.id}'))
+    if page:
+        markup.add(types.InlineKeyboardButton('Назад', callback_data=f'deposit:page:{page - 1}'))
+    if len(sales) > 10:
+        markup.add(types.InlineKeyboardButton('Далее', callback_data=f'deposit:page:{page + 1}'))
+    ctx.fsm.set(chat_id, {'state': 'waitDeposit', 'action': 'delete', 'sale_product': product_id,
+                          'sale_choices': [sale.id for sale in sales[:10]]})
+    ctx.bot.send_message(chat_id, 'Выберите запись для удаления.' if sales else 'Продаж не найдено.',
+                         reply_markup=markup)

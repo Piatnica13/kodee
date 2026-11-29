@@ -48,6 +48,9 @@ class MarkupService:
         btn9 = types.InlineKeyboardButton("Фотографии", callback_data='product_action:change:images')
         btn10 = types.InlineKeyboardButton("⬅️Меню", callback_data='menu')
                 
+        for field, label in (('metal_loss_rate', 'Доля потерь металла'), ('jeweler_labor_cost', 'Оплата ювелира'),
+                             ('founder_labor_cost', 'Оплата основателя')):
+            markup.add(types.InlineKeyboardButton(label, callback_data=f'product_action:change:{field}'))
         markup.add(btn1, btn11, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9, btn10)
         
         return markup

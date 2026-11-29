@@ -1,3 +1,6 @@
+from bot.services.product_prompts import FIELD_PROMPTS
+from bot.services.product_service import select_product
+from db.product_costs import COST_FIELDS
 from web.app.log import log_action
 from db.models import Product, Product_image, Sale, Exclusive, Certificate
 from ..callbacks.product import add_sale
@@ -23,17 +26,12 @@ import os
 
 FIELDS = ["name", "short_name", "price", "price_chet", "weight", "concept", "category", "descriptions", "G",
           "metal_loss_rate", "jeweler_labor_cost", "founder_labor_cost", "images"]
-COST_PROMPTS = {
-    "metal_loss_rate": "Введите долю потерь металла, например 0,15 или 0,20.",
-    "jeweler_labor_cost": "Введите оплату ювелира в тенге, например 3000 или 6000.",
-    "founder_labor_cost": "Введите оплату основателя в тенге, например 12000.",
-}
 FIELDS_EXCLUSIVE = ["name", "price", "price_chet", "descriptions"]
 
 
 ACTIONS = {
         "show": {
-            "text": lambda ctx, msg, p:( f"{p.id}. {p.name} \nЗолото: {p.gold}/{p.form_gold}\nСеребро: {p.silver}/{p.form_silver}\n{p.price}₸ {ctx.users.get_material(msg=msg).upper()}"),
+            "text": lambda ctx, msg, p:( f"G{p.G}. {p.name} \nЗолото: {p.gold}/{p.form_gold}\nСеребро: {p.silver}/{p.form_silver}\n{p.price}₸ {ctx.users.get_material(msg=msg).upper()}"),
             "markup": lambda ctx, msg, p: (ctx.markup.change_count_product())
         },
 
@@ -66,14 +64,9 @@ CERTIFICATES_DIR = BASE_DIR / "certificates"
 
 
 def action_with_product(ctx, msg, action):
-    product = ctx.products.get_by_id_or_name(msg.text)
+    product = select_product(ctx, msg)
 
     if product is None:
-        ctx.bot.send_message(
-            chat_id=msg.chat.id,
-            text="Некорректный ввод!",
-            reply_markup=ctx.markup.back()
-        )
         return
 
     ctx.fsm.set(msg.chat.id, {
@@ -95,7 +88,7 @@ def action_with_product(ctx, msg, action):
 def change_product(ctx, msg):
     field = ctx.fsm.get(msg.chat.id)['field']
 
-    product = ctx.products.get_by_id_or_name(ctx.fsm.get(msg.chat.id)['product_id'])
+    product = ctx.db.session.get(Product, ctx.fsm.get(msg.chat.id)['product_id'])
 
     if product is None:
         ctx.bot.send_message(
@@ -134,14 +127,14 @@ def add_product_field(ctx, msg):
 
         ctx.bot.send_message(
             chat_id=msg.chat.id,
-            text=f"Пришлите 4 {next_field}"
+            text=FIELD_PROMPTS["images"]
         )
         return
 
     if next_field:
         ctx.bot.send_message(
             chat_id=msg.chat.id,
-            text=COST_PROMPTS.get(next_field, f"Введите {next_field}:")
+            text=FIELD_PROMPTS[next_field]
         )
         return
 
@@ -183,7 +176,7 @@ def add_product_images(ctx, msg):
         create_product(ctx, msg, state)
         return
 
-    product = ctx.products.get_by_id_or_name(ctx.fsm.get(msg.chat.id)['product_id'])
+    product = ctx.db.session.get(Product, ctx.fsm.get(msg.chat.id)['product_id'])
 
     if product is None:
         raise ValueError('Товар не найден')
@@ -208,7 +201,7 @@ def create_product(ctx, msg, state):
         G=int(data["G"]),
         slug=slugify(data["name"]),
     )
-    for field in COST_PROMPTS:
+    for field in COST_FIELDS:
         setattr(product, field, data.get(field))
     try:
 
@@ -259,9 +252,9 @@ def product_images_path(slug):
 
 
 def hide_product(ctx, msg):
-    product=ctx.products.get_by_id_or_name(msg.text)
+    product = select_product(ctx, msg)
     if product is None:
-        raise ValueError('Товар не найден')
+        return
 
     if product.active:
         product.active=False
@@ -287,26 +280,6 @@ def hide_product(ctx, msg):
     log_action('product.shown', source='telegram', entity_id=product.id)
 
 
-def deposit_actions(ctx, msg):
-    state = ctx.fsm.get(msg.chat.id)['action']
-
-    if state == "delete":
-        sale = ctx.db.session.query(Sale).filter_by(id=positive_id(msg.text)).first()
-
-        if sale is None:
-            raise ValueError('Запись не найдена')
-        sale_id = sale.id
-        ctx.db.session.delete(sale)
-        ctx.db.session.commit()
-        log_action('sale.deleted', source='telegram', entity_id=sale_id)
-
-        ctx.bot.send_message(
-            chat_id=msg.chat.id,
-            text=f"Запись {msg.text} успешно удалена!",
-            reply_markup=ctx.markup.menu(ctx.users.get_role(msg=msg))
-        )
-
-
 def add_exclusive(ctx, msg):
     state = ctx.fsm.get(msg.chat.id)
     field = state['field']
@@ -318,7 +291,7 @@ def add_exclusive(ctx, msg):
     if next_field:
         ctx.bot.send_message(
             msg.chat.id,
-            f"Введите {next_field}"
+            FIELD_PROMPTS[next_field]
         )
         return
 

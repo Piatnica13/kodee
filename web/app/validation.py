@@ -47,7 +47,7 @@ def product_value(field, value):
     if field not in {'price', 'price_chet', 'weight', 'G', 'jeweler_labor_cost', 'founder_labor_cost'}:
         raise ValueError('Недопустимое поле товара')
     try:
-        result = float(value) if field == 'weight' else int(value)
+        result = float(str(value).replace(',', '.')) if field == 'weight' else int(value)
     except (ValueError, TypeError, OverflowError):
         raise ValueError('Введите корректное число') from None
     if not math.isfinite(result) or result < 0 or result > 2147483647:
