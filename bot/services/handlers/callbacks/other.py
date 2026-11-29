@@ -1,3 +1,4 @@
+from bot.services.product_display import product_card
 from telebot import types
 from bot.services.product_service import select_product
 from web.app.log import log_action
@@ -63,7 +64,7 @@ def material(ctx, call):
 
     product = ctx.db.session.get(Product, ctx.fsm.get(call.message.chat.id)['product_id'])
 
-    ctx.bot.edit_message_text(chat_id=call.message.chat.id, text=f"G{product.G}. {product.name} \nЗолото: {product.gold}/{product.form_gold}\nСеребро: {product.silver}/{product.form_silver}\n{product.price}₸ {ctx.users.get_material(msg=call.message).upper()}", reply_markup=ctx.markup.change_count_product(), message_id=call.message.message_id) # type: ignore
+    ctx.bot.edit_message_text(chat_id=call.message.chat.id, text=product_card(product, material), reply_markup=ctx.markup.change_count_product(), message_id=call.message.message_id) # type: ignore
 
 
 def role(ctx, call):

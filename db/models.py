@@ -256,3 +256,11 @@ class AuthAttempt(db.Model):
     key = db.Column(db.String(64), primary_key=True)
     window = db.Column(BigInteger, primary_key=True, index=True)
     count = db.Column(db.Integer, nullable=False)
+
+
+class PriceReport(db.Model):
+    request_key = db.Column(db.String(32), nullable=False, unique=True)
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False)
+    scrap_price = db.Column(db.Numeric(12, 2), nullable=False)
+    content = db.Column(db.Text, nullable=False)

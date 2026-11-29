@@ -1,3 +1,4 @@
+from bot.services.product_display import product_card
 from bot.services.product_prompts import FIELD_PROMPTS
 from bot.services.product_service import select_product
 from db.product_costs import COST_FIELDS
@@ -31,7 +32,7 @@ FIELDS_EXCLUSIVE = ["name", "price", "price_chet", "descriptions"]
 
 ACTIONS = {
         "show": {
-            "text": lambda ctx, msg, p:( f"G{p.G}. {p.name} \nЗолото: {p.gold}/{p.form_gold}\nСеребро: {p.silver}/{p.form_silver}\n{p.price}₸ {ctx.users.get_material(msg=msg).upper()}"),
+            "text": lambda ctx, msg, p: product_card(p, ctx.users.get_material(msg=msg)),
             "markup": lambda ctx, msg, p: (ctx.markup.change_count_product())
         },
 

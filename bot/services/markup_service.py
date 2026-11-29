@@ -18,6 +18,7 @@ class MarkupService:
         else:
             markup.add(btn1, btn2, btn3, btn4, btn7, btn5)
         
+        markup.add(types.InlineKeyboardButton("Перерасчет цен", callback_data="pricing"))
         return markup
 
 

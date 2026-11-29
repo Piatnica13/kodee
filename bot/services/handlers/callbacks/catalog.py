@@ -1,10 +1,13 @@
+from bot.services.product_display import product_code
+
+
 def show_catalog(ctx, chat_id, message_id, state):
     products = ctx.products.get_all()
 
     pages = ["G · Товар: золото/серебро"]
     for product in products:
-        code = f"G{product.G}" if product.G is not None else "Без G"
-        line = f"{code}. {product.name}: {product.gold or 0}/{product.silver or 0}"
+        code = product_code(product)
+        line = f"{code}. {product.short_name or product.name}: {product.gold or 0}/{product.silver or 0}"
         if len(pages[-1]) + len(line) >= 4000:
             pages.append(line)
         else:

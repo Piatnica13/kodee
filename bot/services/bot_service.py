@@ -11,9 +11,11 @@ from telebot.apihelper import ApiTelegramException
 
 from .handlers.utils import incorrect_input
 from .access import allowed
+from .repricing import pricing, recalculate
 
 
 CALLBACK_ROUTES = {
+    "pricing": pricing,
     "menu": menu,
     "catalog": callback_catalog,
     "count": count,
@@ -27,6 +29,7 @@ CALLBACK_ROUTES = {
 }
 
 MESSAGE_ROUTES = {
+    "waitScrapPrice": recalculate,
     "waitProduct": "show",
     "changeProduct": "change",
     "deleteProduct": "delete",

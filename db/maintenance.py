@@ -5,7 +5,7 @@ from tempfile import TemporaryFile
 import click
 from flask import current_app
 from sqlalchemy import inspect, text
-from db.models import db, User, Product, Product_image
+from db.models import db, User, Product, Product_image, PriceReport
 from db.product_costs import ensure_product_cost_columns, register_product_cost_command
 from config import validate_production_config
 
@@ -119,6 +119,13 @@ def register_commands(app):
         except OSError:
             raise click.ClickException('Приложение не может записывать изображения в PRODUCT_IMAGES_DIR') from None
         click.echo('Настройки, схема PostgreSQL и запись изображений проверены')
+
+    @app.cli.command('prepare-price-reports')
+    def prepare_price_reports():
+        with db.engine.begin() as connection:
+            if connection.dialect.name == 'postgresql':
+                connection.execute(text('SELECT pg_advisory_xact_lock(175982041)'))
+            PriceReport.__table__.create(connection, checkfirst=True)
 
     @app.cli.command('upgrade-db')
     def upgrade_db():

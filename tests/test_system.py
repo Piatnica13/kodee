@@ -349,6 +349,29 @@ class SystemTests(unittest.TestCase):
         self.update(self.callback('role:admin'))
         self.assertEqual(User.query.filter_by(telegram_id=1001).first().role,'worker')
 
+    def test_repricing_and_historical_file(self):
+        from db.models import PriceReport
+        self.product.weight = .42
+        self.product.metal_loss_rate = .15
+        self.product.jeweler_labor_cost = 3000
+        self.product.founder_labor_cost = 12000
+        db.session.commit()
+        with tempfile.TemporaryDirectory() as folder, patch.dict(self.app.config, {'PRODUCT_IMAGES_DIR': folder + '/images'}):
+            self.update(self.message('/start'))
+            for scrap in ('37600', '40000'):
+                self.update(self.callback('pricing'))
+                self.update(self.message(scrap))
+                if scrap == '37600':
+                    db.session.refresh(self.product)
+                    self.assertEqual((self.product.price, self.product.price_chet), (41500, 21200))
+            first, second = PriceReport.query.order_by(PriceReport.id).all()
+            self.assertNotEqual(first.content, second.content)
+            self.assertEqual(len(list((Path(folder) / 'price-reports').glob('*.txt'))), 2)
+            self.update(self.callback('pricing:list:0'))
+            self.update(self.callback(f'pricing:file:{first.id}'))
+            document = self.bot.send_document.call_args.args[1]
+            self.assertEqual(document.getvalue().decode(), first.content)
+
     def test_product_search_uses_words_and_g(self):
         from bot.services.product_service import ProductService
         for code, title in enumerate(('Клевер', 'Знак зодиака «Лев»', 'Бесконечность love', 'Бесконечность'), 20):
