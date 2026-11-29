@@ -12,6 +12,19 @@ from config import validate_production_config
 STOCK_COLUMNS = ('gold', 'silver', 'form_gold', 'form_silver', 'price', 'price_chet', 'weight', 'G')
 
 
+def ensure_fractional_payouts(connection):
+    if connection.dialect.name != 'postgresql':
+        return
+    connection.execute(text('SELECT pg_advisory_xact_lock(175982041)'))
+    schema = inspect(connection)
+    for table in ('product', 'sale'):
+        if not schema.has_table(table):
+            continue
+        column = next(c for c in schema.get_columns(table) if c['name'] == 'price_chet')
+        if not isinstance(column['type'], db.Numeric) or column['type'].precision is not None:
+            connection.execute(text(f'ALTER TABLE {table} ALTER COLUMN price_chet TYPE NUMERIC'))
+
+
 def upgrade_schema():
     # Abort before modifying existing users if duplicates/invalid amounts need review.
     tables = inspect(db.engine).get_table_names()
@@ -47,6 +60,7 @@ def upgrade_schema():
             raise click.ClickException(f'Проверьте изображения: дубликаты {duplicates}, неверные номера {invalid}')
     db.session.rollback()
     with db.engine.begin() as connection:
+        ensure_fractional_payouts(connection)
         if 'product' in tables:
             ensure_product_cost_columns(connection)
         if 'users' in tables:
@@ -123,8 +137,7 @@ def register_commands(app):
     @app.cli.command('prepare-price-reports')
     def prepare_price_reports():
         with db.engine.begin() as connection:
-            if connection.dialect.name == 'postgresql':
-                connection.execute(text('SELECT pg_advisory_xact_lock(175982041)'))
+            ensure_fractional_payouts(connection)
             PriceReport.__table__.create(connection, checkfirst=True)
 
     @app.cli.command('upgrade-db')

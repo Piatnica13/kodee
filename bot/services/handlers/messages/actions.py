@@ -1,3 +1,4 @@
+from decimal import Decimal
 from bot.services.product_display import product_card
 from bot.services.product_prompts import FIELD_PROMPTS
 from bot.services.product_service import select_product
@@ -118,7 +119,8 @@ def add_product_field(ctx, msg):
     state = ctx.fsm.get(msg.chat.id)
     field = state['field']
 
-    state['product'][field] = product_value(field, msg.text)
+    value = product_value(field, msg.text)
+    state['product'][field] = str(value) if field == 'price_chet' else value
 
     next_field = get_next_field(field, state, FIELDS)
 
@@ -194,7 +196,7 @@ def create_product(ctx, msg, state):
         name=data["name"],
         short_name=data["short_name"],
         price=int(data["price"]),
-        price_chet=int(data["price_chet"]),
+        price_chet=Decimal(data["price_chet"]),
         weight=float(data["weight"]),
         concept=data["concept"],
         category=data["category"],
@@ -285,7 +287,7 @@ def add_exclusive(ctx, msg):
     state = ctx.fsm.get(msg.chat.id)
     field = state['field']
 
-    state['exclusive'][field] = product_value(field, msg.text)
+    state['exclusive'][field] = product_value('price' if field == 'price_chet' else field, msg.text)
 
     next_field = get_next_field(field, state, FIELDS_EXCLUSIVE)
 

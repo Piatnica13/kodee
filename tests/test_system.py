@@ -1,5 +1,6 @@
 """System regressions. No production credentials or external Telegram calls."""
 import contextlib
+from decimal import Decimal
 import io
 import json
 import os
@@ -358,13 +359,17 @@ class SystemTests(unittest.TestCase):
         db.session.commit()
         with tempfile.TemporaryDirectory() as folder, patch.dict(self.app.config, {'PRODUCT_IMAGES_DIR': folder + '/images'}):
             self.update(self.message('/start'))
-            for scrap in ('37600', '40000'):
+            for scrap in ('37600.01', '40000'):
                 self.update(self.callback('pricing'))
                 self.update(self.message(scrap))
-                if scrap == '37600':
+                if scrap == '37600.01':
                     db.session.refresh(self.product)
-                    self.assertEqual((self.product.price, self.product.price_chet), (41500, 21200))
+                    self.assertEqual((self.product.price, self.product.price_chet), (41500, Decimal("21160.80483")))
+                    _change_product_count_core(NS(db=db, markup=NS(change_count_product=lambda: None)),
+                                               self.product.id, "gold", -1)
+                    self.assertEqual(Sale.query.one().price_chet, Decimal("21160.80483"))
             first, second = PriceReport.query.order_by(PriceReport.id).all()
+            self.assertIn("К выплате ювелиру 21160.80483 ₸", first.content)
             self.assertNotEqual(first.content, second.content)
             self.assertEqual(len(list((Path(folder) / 'price-reports').glob('*.txt'))), 2)
             self.update(self.callback('pricing:list:0'))

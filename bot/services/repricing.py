@@ -26,10 +26,9 @@ def calculate(product, scrap):
     raw = (jeweler + founder) / Decimal('0.80')
     # The original rounds to whole tenge first. Halfway points go down to the lower 500.
     price = (int(round(raw)) + 249) // 500 * 500
-    payout = int(price * Decimal('0.80') - founder)
-    if not (0 < price <= 2147483647 and payout >= 0):
-        raise ValueError('расчётная цена или выплата вне допустимого диапазона')
-    return raw, price, payout
+    if not 0 < price <= 2147483647:
+        raise ValueError('расчётная цена вне допустимого диапазона')
+    return raw, price, jeweler
 
 
 def report_filename(report):
@@ -110,7 +109,7 @@ def recalculate(ctx, msg):
     stamp = datetime.now(timezone.utc)
     details = [f'Перерасчёт {local_time(stamp)} · лом {scrap} ₸/г']
     short = ['Краткий список']
-    discounts = []
+    changes = []
     for product in products:
         try:
             raw, price, payout = calculate(product, scrap)
@@ -118,19 +117,19 @@ def recalculate(ctx, msg):
             db.session.rollback()
             return ctx.bot.send_message(chat, f'Перерасчёт отменён. {product.name}: {error}.')
         old = product.price
-        discount = (1 - Decimal(price) / old) * 100 if old else None
-        if discount is not None:
-            discounts.append(discount)
-        change = f'{discount:.1f}%' if discount is not None else '—'
+        percent_change = (Decimal(price) / old - 1) * 100 if old else None
+        if percent_change is not None:
+            changes.append(percent_change)
+        change = f'{percent_change:+.1f}%' if percent_change is not None else '—'
         details.append(f'{product.name}\nВес {product.weight} г · потери {product.metal_loss_rate:.2%}\n'
                        f'Работа ювелира {product.jeweler_labor_cost} ₸ · основателя {product.founder_labor_cost} ₸\n'
-                       f'Было {old} ₸ · расчёт {raw:.2f} ₸ · итог {price} ₸ · скидка {change}\n'
-                       f'К выплате ювелиру {payout} ₸')
+                       f'Было {old} ₸ · расчёт {raw:.2f} ₸ · итог {price} ₸ · изменение цены {change}\n'
+                       f'К выплате ювелиру {payout.normalize():f} ₸')
         short.append(f'{product.name} — {price} ₸')
         product.price, product.price_chet = price, payout
     short.append(f'Всего товаров: {len(products)}. Лом: {scrap} ₸/г.')
-    if discounts:
-        short.append(f'Скидка от прежней цены: от {min(discounts):.1f}% до {max(discounts):.1f}%.')
+    if changes:
+        short.append(f'Изменение от прежней цены: от {min(changes):+.1f}% до {max(changes):+.1f}%.')
     report = PriceReport(request_key=request_key, created_at=stamp, scrap_price=scrap, content='\n\n'.join(details) + '\n\n' + '\n'.join(short))
     db.session.add(report)
     db.session.flush()

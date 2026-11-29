@@ -1,4 +1,5 @@
 """Validation shared by web forms and bot product operations."""
+from decimal import Decimal, InvalidOperation
 import math
 import re
 from email_validator import validate_email, EmailNotValidError
@@ -44,7 +45,16 @@ def product_value(field, value):
         if not re.fullmatch(r'0(?:\.[0-9]{1,4})?', rate):
             raise ValueError('Введите долю от 0 до 1, например 0,15')
         return rate  # Dialog data is persisted as JSON before the product is created.
-    if field not in {'price', 'price_chet', 'weight', 'G', 'jeweler_labor_cost', 'founder_labor_cost'}:
+    if field == 'price_chet':
+        try:
+            amount = Decimal(str(value).strip().replace(',', '.'))
+        except InvalidOperation:
+            raise ValueError('Введите корректную сумму') from None
+        if not amount.is_finite() or not 0 <= amount <= 2147483647:
+            raise ValueError('Сумма должна быть от 0 до 2147483647')
+        return amount
+
+    if field not in {'price', 'weight', 'G', 'jeweler_labor_cost', 'founder_labor_cost'}:
         raise ValueError('Недопустимое поле товара')
     try:
         result = float(str(value).replace(',', '.')) if field == 'weight' else int(value)

@@ -86,7 +86,7 @@ class Product(db.Model):
     name = db.Column(db.String(100))
     short_name = db.Column(db.String(100))
     price = db.Column(db.Integer)
-    price_chet = db.Column(db.Integer)
+    price_chet = db.Column(db.Numeric())
     weight = db.Column(db.Float)
     metal_loss_rate = db.Column(db.Numeric(5, 4))
     jeweler_labor_cost = db.Column(db.Integer)
@@ -195,7 +195,7 @@ class Sale(db.Model):
 
     name = db.Column(db.String, nullable=False)
     price = db.Column(db.Integer, nullable=False)
-    price_chet = db.Column(db.Integer, nullable=False)
+    price_chet = db.Column(db.Numeric(), nullable=False)
 
     quantity = db.Column(db.Integer, nullable=False, default=1)
     material = db.Column(db.String, nullable=True)
