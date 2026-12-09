@@ -602,6 +602,38 @@ node --check web/static/js/product.js
 - [Google: OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
 - [Telegram: setWebhook](https://core.telegram.org/bots/api#setwebhook)
 
+### Схема для локальной печати бирок
+
+Сайт `printTags` использует существующие `product.id`, `product.gold` и
+`product.silver`. Схема заказов печати и приходов описана в
+`db/models.py` и создаётся общей командой `upgrade-db` при подготовке
+новой базы. Для действующей PostgreSQL владелец может отдельно выполнить
+`db/migrations/printtags_stock.sql`. Этот SQL создаёт две таблицы и
+ограничения между ними. Он не обновляет записи каталога и склада.
+
+Для сверки на Render используйте **Connect → External Database URL** с
+учётной записью, которой разрешено только чтение нужных столбцов и
+таблиц. Подключение извне требует TLS и доступ с разрешённого IP.
+Храните пароль вне проекта. Например, настройте локальный сервис
+libpq `kodee-render-readonly` и файл паролей с правами `0600`.
+Команда проверки из каталога `kodee`:
+
+```bash
+psql -X 'service=kodee-render-readonly' -f db/check_printtags_stock.sql
+```
+
+Проверка читает метаданные в транзакции `READ ONLY` и выводит столбцы
+и ограничения схемы `public` и показывает права проверочной роли. До миграции таблицы печати в выводе отсутствуют.
+Миграцию владелец запускает отдельно под своей учётной записью:
+
+```bash
+psql -X 'service=kodee-render-owner' -v ON_ERROR_STOP=1 -f db/migrations/printtags_stock.sql
+```
+
+После миграции повторите проверку. Чтобы проверочная роль могла читать новые таблицы, выдайте ей `SELECT` на
+`printtags_batch` и `printtags_receipt`. Для работы сайта печати
+используйте отдельную роль с правами из README `printTags`.
+
 
 Для регистрации бирок при приходе после создания таблиц партий и приходов примените
 `db/migrations/printtags_items.sql` и обновите код бота и сайта печати.

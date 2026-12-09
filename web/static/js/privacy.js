@@ -4,7 +4,7 @@
     let choice;
     let analyticsScript;
     let counterStarted = false;
-    const counter = Number(panel.dataset.metrika);
+    const counter = location.origin === 'https://kodee.kz' ? Number(panel.dataset.metrika) : 0;
 
     const viewport = window.visualViewport;
     let frame = 0;
@@ -50,7 +50,7 @@
 
     function readChoice() {
         try { return localStorage.getItem(storageKey); }
-        catch (_) { return null; }
+        catch (_) { return 'necessary'; }
     }
 
     function startAnalytics() {
@@ -66,25 +66,36 @@
         analyticsScript = document.createElement('script');
         analyticsScript.src = 'https://mc.yandex.ru/metrika/tag.js';
         analyticsScript.referrerPolicy = 'no-referrer';
+        analyticsScript.onerror = () => {
+            analyticsScript.remove();
+            analyticsScript = null;
+        };
         analyticsScript.onload = () => {
             analyticsScript.dataset.loaded = '1';
-            if (choice !== 'analytics' || readChoice() !== 'analytics' || counterStarted ||
+            if (choice === 'necessary' || readChoice() === 'necessary' || counterStarted ||
                 typeof window.ym !== 'function') return;
+
+            const page = new URL(location.origin);
+            page.pathname = location.pathname;
+            const query = new URLSearchParams(location.search);
+            for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_content', 'utm_term']) {
+                if (query.has(key)) page.searchParams.set(key, query.get(key));
+            }
+            const referer = /^https?:\/\//i.test(document.referrer) ? new URL(document.referrer).origin : '';
             window.ym(counter, 'init', {
                 defer: true, clickmap: false, trackLinks: false, webvisor: false,
                 accurateTrackBounce: false, ecommerce: false, trackHash: false, sendTitle: false,
-                url: location.origin + location.pathname, referrer: '',
+                disableYtm: true, url: page.href, referrer: referer,
             });
             counterStarted = true;
-            window.ym(counter, 'hit', location.origin + location.pathname, {referer: ''});
+            window.ym(counter, 'hit', page.href, {referer});
         };
         document.head.append(analyticsScript);
     }
 
     function apply(next) {
         choice = next;
-        showPanel(next !== 'necessary' && next !== 'analytics');
-        if (next === 'analytics') {
+        if (next !== 'necessary') {
             startAnalytics();
         } else if (counterStarted) {
             const instance = window['yaCounter' + counter];
@@ -104,7 +115,7 @@
     });
     panel.querySelectorAll('[data-cookie-choice]').forEach(button => {
         button.addEventListener('click', () => {
-            // Fail closed if this browser cannot save a consent choice.
+            showPanel(false);
             try { localStorage.setItem(storageKey, button.dataset.cookieChoice); }
             catch (_) { apply('necessary'); return; }
             apply(button.dataset.cookieChoice);

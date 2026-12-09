@@ -87,6 +87,7 @@ backups/
 *.pfx
 *.crt
 *.sql
+!/db/check_printtags_stock.sql
 !/db/migrations/printtags_stock.sql
 !/db/migrations/printtags_items.sql
 *.sql.gz
@@ -106,3 +107,4 @@ artifacts/
 .count_product.py
 .count.txt
 count/
+update_catalog_g.psql

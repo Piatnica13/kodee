@@ -126,6 +126,30 @@ class SeoTests(unittest.TestCase):
         self.assertEqual(response.request.path, '/login')
         self.assertEqual(response.status_code, 200)
 
+    def test_analytics_available_on_public_landing_pages_with_tracking_parameters(self):
+        self.app.config['TRUSTED_HOSTS'] = ['kodee.kz']
+        origin = 'https://kodee.kz'
+        for path in ('/?utm_source=instagram&utm_medium=social&fbclid=test',
+                     '/product/sun?lang=kk&utm_source=yandex', '/contact', '/return-policy'):
+            with self.subTest(path=path):
+                self.assertIn('data-metrika="101431606"', self.client.get(path, base_url=origin).text)
+
+        for path in ('/login', '/register', '/individual', '/privacy', '/product/hidden'):
+            with self.subTest(path=path):
+                self.assertNotIn('data-metrika', self.client.get(path, base_url=origin).text)
+
+        self.app.config['ANALYTICS_ENABLED'] = False
+        self.assertNotIn('data-metrika', self.client.get('/', base_url=origin).text)
+
+    def test_analytics_unavailable_outside_the_production_origin(self):
+        self.app.config['TRUSTED_HOSTS'] = ['localhost', '127.0.0.1', 'kodee.kz', 'www.kodee.kz', 'preview.onrender.com']
+        for origin in ('http://localhost:5000', 'http://127.0.0.1:5000', 'https://www.kodee.kz',
+                       'https://preview.onrender.com', 'http://kodee.kz', 'https://kodee.kz:5000'):
+            with self.subTest(origin=origin):
+                response = self.client.get('/?utm_source=instagram', base_url=origin)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn('data-metrika', response.text)
+
     def test_complete_catalog_without_javascript(self):
         for number in range(1, 16):
             db.session.add(Product(name=f'Тест {number}', short_name='Тест', price=100,

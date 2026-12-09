@@ -62,11 +62,15 @@
 
     {% block bodyy %} {% endblock %}
     <section id="cookie-preferences" class="cookie-preferences" aria-labelledby="cookie-title" hidden
-      {% if config.get('ANALYTICS_ENABLED', True) and request.endpoint in ('web.index', 'web.shop', 'web.category', 'web.thread_bracelets', 'web.product') and not (request.args.keys()|reject('equalto', 'lang')|list) %}data-metrika="101431606"{% endif %}>
-      <p id="cookie-title">{{ t("Cookie помогают сайту работать.") }}</p>
+      {% if code is not defined and request.is_secure and request.host|lower == 'kodee.kz'
+        and config.get('ANALYTICS_ENABLED', True) and request.endpoint in (
+        'web.index', 'web.shop', 'web.category', 'web.thread_bracelets', 'web.product',
+        'web.contact', 'web.help', 'web.return_policy'
+      ) %}data-metrika="101431606"{% endif %}>
+      <p id="cookie-title">{{ t("Настройки аналитики") }}</p>
       <div class="cookie-actions">
-        <button type="button" data-cookie-choice="necessary">{{ t("Только необходимые") }}</button>
-        <button type="button" data-cookie-choice="analytics">{{ t("Все cookie") }}</button>
+        <button type="button" data-cookie-choice="necessary">{{ t("Отключить аналитику") }}</button>
+        <button type="button" data-cookie-choice="analytics">{{ t("Включить аналитику") }}</button>
       </div>
     </section>
   </body>
